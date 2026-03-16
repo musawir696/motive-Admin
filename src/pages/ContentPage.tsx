@@ -33,9 +33,7 @@ export default function ContentPage() {
   )
 }
 
-/* ---------------------------------------------------------
-    CATEGORIES MANAGER
---------------------------------------------------------- */
+/* CATEGORIES MANAGER */
 function CategoriesManager() {
   const [categories, setCategories] = useState<ChallengeCategory[]>([])
   const [loading, setLoading] = useState(true)
@@ -105,23 +103,23 @@ function CategoriesManager() {
       </div>
 
       {/* ADD FORM */}
-      {showForm && (
-        <div className="flex gap-2 bg-gray-50 p-4 rounded-lg">
-          <input
-            type="text"
-            value={newCat}
-            onChange={(e) => setNewCat(e.target.value)}
-            placeholder="New Category Name"
-            className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm flex-1"
-          />
-          <button
-            onClick={handleAdd}
-            className="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-blue-700"
-          >
-            Save
-          </button>
-        </div>
-      )}
+        {showForm && (
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 bg-gray-50 p-4 rounded-lg w-full max-w-md">
+            <input
+              type="text"
+              value={newCat}
+              onChange={(e) => setNewCat(e.target.value)}
+              placeholder="New Category Name"
+              className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm flex-1"
+            />
+            <button
+              onClick={handleAdd}
+              className="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-blue-700"
+            >
+              Save
+            </button>
+          </div>
+        )}
 
       {/* LIST */}
       {loading ? (
@@ -159,9 +157,7 @@ function CategoriesManager() {
   )
 }
 
-/* ---------------------------------------------------------
-    CHALLENGES MANAGER
---------------------------------------------------------- */
+/* CHALLENGES MANAGER */
 function ChallengesManager() {
   const [challenges, setChallenges] = useState<Challenge[]>([])
   const [categories, setCategories] = useState<ChallengeCategory[]>([])
@@ -320,9 +316,7 @@ function ChallengesManager() {
   )
 }
 
-/* ---------------------------------------------------------
-    QUOTES MANAGER
---------------------------------------------------------- */
+/* QUOTES MANAGER*/
 function QuotesManager() {
   const [quotes, setQuotes] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
