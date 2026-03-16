@@ -44,6 +44,42 @@ export const backendService = {
     return profiles;
   },
 
+  async getProfileById(id: string): Promise<any> {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select(`
+        *,
+        challenge_categories!main_challenge_category_id (
+          name,
+          color
+        ),
+        user_challenges (
+          status,
+          created_at,
+          challenges (
+            title,
+            description
+          )
+        )
+      `)
+      .eq('id', id)
+      .single();
+    
+    if (error) throw error;
+
+    // Process data for a cleaner UI structure
+    const ongoingChallenge = data.user_challenges?.find((uc: any) => uc.status === 'ongoing');
+    const completedChallenges = data.user_challenges?.filter((uc: any) => uc.status === 'completed') || [];
+
+    return {
+      ...data,
+      current_challenge_title: ongoingChallenge?.challenges?.title || 'No active challenge',
+      category_name: data.challenge_categories?.name || 'N/A',
+      completed_count: completedChallenges.length,
+      recent_challenges: data.user_challenges?.slice(0, 5) || []
+    };
+  },
+
   async getCategories(): Promise<ChallengeCategory[]> {
     const { data, error } = await supabase
       .from('challenge_categories')
