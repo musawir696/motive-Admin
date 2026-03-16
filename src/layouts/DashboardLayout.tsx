@@ -1,8 +1,22 @@
-import { Outlet, Link, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Users, MessageSquareQuote, Settings, Radio, Award } from 'lucide-react'
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
+import { LayoutDashboard, Users, MessageSquareQuote, Settings, Radio, Award, LogOut } from 'lucide-react'
+import { useStore } from '../store/useStore'
+import { backendService } from '../services/backendService'
 
 export function DashboardLayout() {
   const location = useLocation()
+  const navigate = useNavigate()
+  const { admin, setAdmin } = useStore()
+
+  const handleLogout = async () => {
+    try {
+      await backendService.signOut()
+      setAdmin(null)
+      navigate('/login')
+    } catch (err) {
+      console.error('Logout failed:', err)
+    }
+  }
 
   const navItems = [
     { name: 'Dashboard', path: '/', icon: LayoutDashboard },
@@ -44,10 +58,12 @@ export function DashboardLayout() {
 
         <div className="p-4 border-t border-gray-100">
           <div className="flex items-center gap-3 px-4 py-3">
-            <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-sm">A</div>
+            <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-sm">
+              {admin?.email?.charAt(0).toUpperCase() || 'A'}
+            </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-900 truncate">Ayaan</p>
-              <p className="text-xs text-gray-500 truncate">Admin</p>
+              <p className="text-sm font-medium text-gray-900 truncate">Admin</p>
+              <p className="text-xs text-gray-500 truncate">{admin?.email}</p>
             </div>
           </div>
         </div>
@@ -60,10 +76,12 @@ export function DashboardLayout() {
             {navItems.find(i => i.path === location.pathname)?.name || 'Dashboard'}
           </h2>
           <div className="flex items-center gap-4">
-            <button className="p-2 text-gray-400 hover:text-gray-600 transition-colors">
-              <span className="sr-only">Notifications</span>
-              <div className="w-2 h-2 bg-red-500 rounded-full absolute top-2 right-2 border-2 border-white"></div>
-              {/* Add notification icon if needed */}
+            <button 
+              onClick={handleLogout}
+              className="flex items-center gap-2 px-3 py-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors text-sm font-bold"
+            >
+              <LogOut className="w-4 h-4" />
+              Sign Out
             </button>
           </div>
         </header>
