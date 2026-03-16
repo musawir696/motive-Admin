@@ -29,8 +29,7 @@ export const backendService = {
     
     if (error) throw error;
 
-    // Process the data to set the 'challenge_category' virtual field
-    // We prioritize the title of an ongoing challenge, then fall back to the category name
+   
     const profiles = (data || []).map((p: any) => {
       const ongoing = p.user_challenges?.find((uc: any) => uc.status === 'ongoing');
       const challengeTitle = ongoing?.challenges?.title;
@@ -113,6 +112,36 @@ export const backendService = {
     
     if (error) throw error;
     return data || [];
+  },
+
+  async createCategory(category: Partial<ChallengeCategory>): Promise<ChallengeCategory> {
+    const { data, error } = await supabase
+      .from('challenge_categories')
+      .insert([category])
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  },
+
+  async createChallenge(challenge: Partial<Challenge>): Promise<Challenge> {
+    const { data, error } = await supabase
+      .from('challenges')
+      .insert([challenge])
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  },
+
+  async createQuote(quote: any): Promise<any> {
+    const { data, error } = await supabase
+      .from('motivational_quotes')
+      .insert([quote])
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
   },
 
   async createBadge(badge: Partial<Badge>): Promise<Badge> {
