@@ -93,7 +93,7 @@ export const backendService = {
   async getChallenges(): Promise<Challenge[]> {
     const { data, error } = await supabase
       .from('challenges')
-      .select('*')
+      .select('id, category_id, title, description, icon, created_by_admin, is_global, is_active, created_at, updated_at')
       .order('created_at', { ascending: false });
     
     if (error) throw error;

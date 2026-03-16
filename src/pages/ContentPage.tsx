@@ -168,7 +168,6 @@ function ChallengesManager() {
   const [showForm, setShowForm] = useState(false)
   const [title, setTitle] = useState('')
   const [catId, setCatId] = useState('')
-  const [minTime, setMinTime] = useState(15)
 
   const fetchData = async () => {
     setLoading(true)
@@ -200,7 +199,6 @@ function ChallengesManager() {
         category_id: catId,
         title,
         icon: 'check_circle',
-        min_time: minTime,
         created_by_admin: true,
         is_global: true,
         is_active: true
@@ -254,20 +252,6 @@ function ChallengesManager() {
             className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-64"
           />
 
-          <select
-            value={minTime}
-            onChange={(e) => setMinTime(Number(e.target.value))}
-            className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm"
-          >
-            <option value={0}>No Min Time</option>
-            <option value={15}>15m</option>
-            <option value={30}>30m</option>
-            <option value={45}>45m</option>
-            <option value={60}>1h</option>
-            <option value={90}>1.5h</option>
-            <option value={120}>2h</option>
-          </select>
-
           <button
             onClick={handleAdd}
             className="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-blue-700"
@@ -297,7 +281,6 @@ function ChallengesManager() {
                     <p className="font-medium text-gray-900">{challenge.title}</p>
                     <div className="flex gap-2 text-xs text-gray-500">
                       <span className="text-blue-600 font-medium">{cat?.name || 'Unknown'}</span>
-                      {challenge.min_time ? <span>• Min: {challenge.min_time}m</span> : null}
                     </div>
                   </div>
                 </div>

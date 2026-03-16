@@ -41,13 +41,12 @@ export interface Challenge {
   title: string;
   description?: string;
   icon: string;
-  min_time: number;
   created_by_admin: boolean;
   created_by_user_id?: string;
   is_global: boolean;
   is_active: boolean;
-  created_at: string;
-  updated_at: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface Badge {
