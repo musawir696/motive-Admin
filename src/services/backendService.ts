@@ -14,7 +14,7 @@ export const backendService = {
     const { data, error } = await supabase
       .from('profiles')
       .select(`
-        *,
+        id, name, email, avatar_url, updated_at, current_streak, is_admin, main_challenge_category_id, total_challenges_completed, personal_best_ttfw_seconds,
         challenge_categories!main_challenge_category_id (
           name
         ),
@@ -48,7 +48,7 @@ export const backendService = {
     const { data, error } = await supabase
       .from('profiles')
       .select(`
-        *,
+        id, name, email, avatar_url, created_at, current_streak, improvement_timeline_days, timer_mode, personal_best_ttfw_seconds, is_admin, main_challenge_category_id,
         challenge_categories!main_challenge_category_id (
           name,
           color
@@ -83,17 +83,19 @@ export const backendService = {
   async getCategories(): Promise<ChallengeCategory[]> {
     const { data, error } = await supabase
       .from('challenge_categories')
-      .select('*')
+      .select('id, name, slug, description, color, icon, display_order, is_active')
       .order('display_order', { ascending: true });
     
     if (error) throw error;
     return data || [];
   },
 
-  async getChallenges(): Promise<Challenge[]> {
+  async getChallenges(): Promise<any[]> {
     const { data, error } = await supabase
       .from('challenges')
-      .select('id, category_id, title, description, icon, created_by_admin, is_global, is_active, created_at, updated_at')
+      .select(`
+        id, title, description, icon, is_global, is_active, category_id, created_at
+      `)
       .order('created_at', { ascending: false });
     
     if (error) throw error;
@@ -103,7 +105,7 @@ export const backendService = {
   async getBadges(): Promise<Badge[]> {
     const { data, error } = await supabase
       .from('badges')
-      .select('*')
+      .select('id, name, slug, description, icon, image_url, criteria_type, criteria_value, is_active')
       .order('name', { ascending: true });
     
     if (error) throw error;
@@ -114,7 +116,7 @@ export const backendService = {
     const { data, error } = await supabase
       .from('feed_posts')
       .select(`
-        *,
+        id, user_id, post_type, challenge_title, ttfw_seconds, likes_count, comments_count, created_at,
         profiles (
           name
         )
@@ -133,7 +135,7 @@ export const backendService = {
   async getDailyActivity(): Promise<DailyActivity[]> {
     const { data, error } = await supabase
       .from('daily_activity')
-      .select('*')
+      .select('id, user_id, activity_date, challenges_completed, challenges_assigned, first_ttfw_seconds, first_completed_at, streak_maintained, created_at, updated_at')
       .order('activity_date', { ascending: false });
     
     if (error) throw error;
@@ -143,7 +145,7 @@ export const backendService = {
   async getQuotes(): Promise<any[]> {
     const { data, error } = await supabase
       .from('motivational_quotes')
-      .select('*')
+      .select('id, content, author, is_active, created_at')
       .order('created_at', { ascending: false });
     
     if (error) throw error;

@@ -1,0 +1,136 @@
+import { useState, useEffect } from 'react'
+import { Plus, Trash2, RefreshCw } from 'lucide-react'
+import { backendService } from '../../services/backendService'
+
+export default function Quotes() {
+  const [quotes, setQuotes] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  // Add Form
+  const [showForm, setShowForm] = useState(false)
+  const [text, setText] = useState('')
+  const [author, setAuthor] = useState('')
+
+  const fetchQuotes = async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const data = await backendService.getQuotes()
+      setQuotes(data)
+    } catch (err: any) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchQuotes()
+  }, [])
+
+  const handleAdd = async () => {
+    if (!text.trim()) return
+    setLoading(true)
+    try {
+      await backendService.createQuote({
+        content: text,
+        author: author || 'Anonymous',
+        is_active: true
+      })
+      await fetchQuotes()
+      setText('')
+      setAuthor('')
+      setShowForm(false)
+    } catch (err: any) {
+      alert('Failed to add quote: ' + err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* HEADER */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h3 className="text-lg font-semibold text-gray-900">Motivational Quotes</h3>
+
+        <div className="flex gap-2 w-full sm:w-auto">
+          <button
+            onClick={() => setShowForm(!showForm)}
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+          >
+            {!showForm && <Plus className="w-4 h-4" />} 
+            {showForm ? 'Cancel' : 'Add Quote'}
+          </button>
+        </div>
+      </div>
+
+      {/* ADD FORM */}
+      {showForm && (
+        <div className="flex flex-col gap-4 bg-gray-50 p-4 sm:p-6 rounded-xl border border-gray-100 animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-gray-500 uppercase">Quote Content</label>
+            <textarea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Enter inspiring quote text..."
+              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm sm:text-base focus:ring-2 focus:ring-blue-500 outline-none text-gray-800 font-medium"
+              rows={3}
+            />
+          </div>
+
+          <div className="flex flex-col sm:flex-row justify-between items-end gap-4">
+            <div className="space-y-1.5 w-full">
+              <label className="text-xs font-bold text-gray-500 uppercase">Author (Optional)</label>
+              <input
+                type="text"
+                value={author}
+                onChange={(e) => setAuthor(e.target.value)}
+                placeholder="Author Name"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none font-medium text-gray-700"
+              />
+            </div>
+
+            <button
+              onClick={handleAdd}
+              disabled={loading || !text.trim()}
+              className="w-full sm:w-auto bg-blue-600 text-white px-8 py-2 rounded-lg text-sm font-bold hover:bg-blue-700 disabled:bg-blue-300 shadow-lg shadow-blue-100 transition-all active:scale-95 h-10 flex items-center justify-center"
+            >
+              {loading ? 'Saving...' : 'Save Quote'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* LIST */}
+      {loading ? (
+        <div className="py-10 text-center text-gray-500 font-medium">Loading quotes...</div>
+      ) : error ? (
+        <div className="py-10 text-center text-red-500">Error: {error}</div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {quotes.map((quote) => (
+            <div
+              key={quote.id}
+              className="p-5 border border-gray-100 rounded-xl bg-gray-50 hover:bg-white hover:shadow-sm transition-all relative group flex flex-col justify-between"
+            >
+              <div className="pr-6">
+                <p className="text-gray-900 font-medium italic mb-3 text-sm sm:text-base">"{quote.content}"</p>
+                <p className="text-xs sm:text-sm text-gray-400 font-bold">— {quote.author || 'Anonymous'}</p>
+              </div>
+
+              <button className="absolute top-3 right-3 p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all md:opacity-0 md:group-hover:opacity-100 active:scale-90">
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          ))}
+
+          {quotes.length === 0 && (
+            <p className="text-center text-gray-400 py-10 font-medium">No quotes found in backend.</p>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
