@@ -56,7 +56,7 @@ export function DashboardLayout() {
           })}
         </nav>
 
-        <div className="p-4 border-t border-gray-100">
+        <div className="p-4 border-t border-gray-100 space-y-2">
           <div className="flex items-center gap-3 px-4 py-3">
             <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-sm">
               {admin?.email?.charAt(0).toUpperCase() || 'A'}
@@ -66,6 +66,14 @@ export function DashboardLayout() {
               <p className="text-xs text-gray-500 truncate">{admin?.email}</p>
             </div>
           </div>
+
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 rounded-xl transition-all duration-200 font-medium group"
+          >
+            <LogOut className="w-5 h-5 transition-transform group-hover:-translate-x-1" />
+            <span>Sign Out</span>
+          </button>
         </div>
       </aside>
 
@@ -75,15 +83,6 @@ export function DashboardLayout() {
           <h2 className="text-xl font-semibold text-gray-800">
             {navItems.find(i => i.path === location.pathname)?.name || 'Dashboard'}
           </h2>
-          <div className="flex items-center gap-4">
-            <button 
-              onClick={handleLogout}
-              className="flex items-center gap-2 px-3 py-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors text-sm font-bold"
-            >
-              <LogOut className="w-4 h-4" />
-              Sign Out
-            </button>
-          </div>
         </header>
         <div className="p-8">
           <Outlet />
