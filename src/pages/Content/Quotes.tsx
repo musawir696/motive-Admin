@@ -52,48 +52,52 @@ export default function Quotes() {
   return (
     <div className="space-y-6">
       {/* HEADER */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <h3 className="text-lg font-semibold text-gray-900">Motivational Quotes</h3>
 
-        <div className="flex gap-2">
-          <button onClick={fetchQuotes} className="p-2 text-gray-400 hover:text-blue-600 transition-colors">
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          </button>
-
+        <div className="flex gap-2 w-full sm:w-auto">
           <button
             onClick={() => setShowForm(!showForm)}
-            className="flex items-center gap-2 bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-blue-700"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
           >
-            <Plus className="w-4 h-4" /> Add
+            {!showForm && <Plus className="w-4 h-4" />} 
+            {showForm ? 'Cancel' : 'Add Quote'}
           </button>
         </div>
       </div>
 
       {/* ADD FORM */}
       {showForm && (
-        <div className="flex flex-col gap-3 bg-gray-50 p-4 rounded-lg">
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Enter quote text..."
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
-            rows={2}
-          />
-
-          <div className="flex justify-between items-center gap-4">
-            <input
-              type="text"
-              value={author}
-              onChange={(e) => setAuthor(e.target.value)}
-              placeholder="Author Name"
-              className="flex-1 border border-gray-300 rounded-lg px-3 py-1.5 text-sm"
+        <div className="flex flex-col gap-4 bg-gray-50 p-4 sm:p-6 rounded-xl border border-gray-100 animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-gray-500 uppercase">Quote Content</label>
+            <textarea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Enter inspiring quote text..."
+              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm sm:text-base focus:ring-2 focus:ring-blue-500 outline-none text-gray-800 font-medium"
+              rows={3}
             />
+          </div>
+
+          <div className="flex flex-col sm:flex-row justify-between items-end gap-4">
+            <div className="space-y-1.5 w-full">
+              <label className="text-xs font-bold text-gray-500 uppercase">Author (Optional)</label>
+              <input
+                type="text"
+                value={author}
+                onChange={(e) => setAuthor(e.target.value)}
+                placeholder="Author Name"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none font-medium text-gray-700"
+              />
+            </div>
 
             <button
               onClick={handleAdd}
-              className="flex items-center gap-2 bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-blue-700"
+              disabled={loading || !text.trim()}
+              className="w-full sm:w-auto bg-blue-600 text-white px-8 py-2 rounded-lg text-sm font-bold hover:bg-blue-700 disabled:bg-blue-300 shadow-lg shadow-blue-100 transition-all active:scale-95 h-10 flex items-center justify-center"
             >
-              Save Quote
+              {loading ? 'Saving...' : 'Save Quote'}
             </button>
           </div>
         </div>
@@ -105,16 +109,18 @@ export default function Quotes() {
       ) : error ? (
         <div className="py-10 text-center text-red-500">Error: {error}</div>
       ) : (
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {quotes.map((quote) => (
             <div
               key={quote.id}
-              className="p-4 border border-gray-200 rounded-lg bg-white hover:shadow-sm transition-shadow relative group"
+              className="p-5 border border-gray-100 rounded-xl bg-gray-50 hover:bg-white hover:shadow-sm transition-all relative group flex flex-col justify-between"
             >
-              <p className="text-gray-800 italic mb-2">"{quote.content}"</p>
-              <p className="text-sm text-gray-500 text-right">— {quote.author || 'Anonymous'}</p>
+              <div className="pr-6">
+                <p className="text-gray-900 font-medium italic mb-3 text-sm sm:text-base">"{quote.content}"</p>
+                <p className="text-xs sm:text-sm text-gray-400 font-bold">— {quote.author || 'Anonymous'}</p>
+              </div>
 
-              <button className="absolute top-2 right-2 text-red-400 opacity-0 group-hover:opacity-100 transition-opacity hover:text-red-600">
+              <button className="absolute top-3 right-3 p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all md:opacity-0 md:group-hover:opacity-100 active:scale-90">
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>

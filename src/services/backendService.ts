@@ -94,32 +94,12 @@ export const backendService = {
     const { data, error } = await supabase
       .from('challenges')
       .select(`
-        id, title, description, icon, is_global, is_active, category_id, created_at,
-        user_challenges (
-          status,
-          ttfw_seconds
-        )
+        id, title, description, icon, is_global, is_active, category_id, created_at
       `)
       .order('created_at', { ascending: false });
     
     if (error) throw error;
-    
-    return (data || []).map((c: any) => {
-      const participants = c.user_challenges?.length || 0;
-      const completions = c.user_challenges?.filter((uc: any) => uc.status === 'completed') || [];
-      const completionRate = participants > 0 ? Math.round((completions.length / participants) * 100) : 0;
-      const totalTtfw = completions.reduce((sum: number, uc: any) => sum + (uc.ttfw_seconds || 0), 0);
-      const avgTtfw = completions.length > 0 ? Math.round(totalTtfw / completions.length) : 0;
-
-      return {
-        ...c,
-        stats: {
-          participants,
-          completionRate,
-          avgTtfw
-        }
-      };
-    });
+    return data || [];
   },
 
   async getBadges(): Promise<Badge[]> {

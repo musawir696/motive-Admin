@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Plus, Trash2, RefreshCw, Users, Clock, CheckCircle2 } from 'lucide-react'
+import { Plus, Trash2, RefreshCw } from 'lucide-react'
 import { backendService } from '../../services/backendService'
 import { ChallengeCategory } from '../../types/database'
 
@@ -68,22 +68,18 @@ export default function Challenges() {
   return (
     <div className="space-y-6">
       {/* HEADER */}
-      <div className="flex flex-col sm:flex-row justify-between gap-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h3 className="text-lg font-semibold text-gray-900">Predefined Challenges</h3>
           <p className="text-xs text-gray-500 mt-0.5">Manage the challenges available for users in the app.</p>
         </div>
-
-        <div className="flex gap-2 h-fit">
-          <button onClick={fetchData} className="p-2 text-gray-400 hover:text-blue-600 transition-colors">
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          </button>
-
+        <div className="flex gap-2 w-full sm:w-auto h-fit">
           <button
             onClick={() => setShowForm(!showForm)}
-            className="flex items-center gap-2 bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-all border border-blue-600 shadow-sm"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-all border border-blue-600 shadow-sm"
           >
-            <Plus className="w-4 h-4" /> {showForm ? 'Cancel' : 'Add Challenge'}
+            {!showForm && <Plus className="w-4 h-4" />} 
+            {showForm ? 'Cancel' : 'Add Challenge'}
           </button>
         </div>
       </div>
@@ -133,7 +129,7 @@ export default function Challenges() {
               />
             </div>
             <div className="space-y-1.5 md:col-span-3">
-              <label className="text-xs font-bold text-gray-500 uppercase font-mono">Description (Optional)</label>
+              <label className="text-xs font-bold text-gray-500 uppercase font-mono">Description</label>
               <input
                 type="text"
                 value={description}
@@ -167,9 +163,9 @@ export default function Challenges() {
           challenges.map((challenge) => {
             const cat = categories.find(c => c.id === challenge.category_id)
             return (
-              <div
+               <div
                 key={challenge.id}
-                className="flex flex-col md:flex-row md:items-center justify-between p-5 border border-gray-100 rounded-xl hover:bg-gray-50/50 hover:shadow-sm transition-all group relative bg-white"
+                className="flex flex-col sm:flex-row sm:items-center justify-between p-4 sm:p-5 border border-gray-100 rounded-xl hover:bg-gray-50/50 hover:shadow-sm transition-all group relative bg-white gap-4"
               >
                 <div className="flex items-start gap-1 flex-1">
                   <div className="min-w-0 pr-4 w-full">
@@ -187,33 +183,18 @@ export default function Challenges() {
                         </span>
                       )}
                     </div>
+                    {/* DESCRIPTION */}
                     {challenge.description && (
-                      <p className="text-sm text-gray-500 mt-1 line-clamp-2 pr-6">{challenge.description}</p>
+                      <p className="text-sm text-gray-500 mt-1 line-clamp-2 pr-2">{challenge.description}</p>
                     )}
-                    
-                    {/* STATS ROW */}
-                    <div className="flex items-center gap-4 mt-3 flex-wrap">
-                      <div className="flex items-center gap-1.5 text-xs text-gray-400 font-medium whitespace-nowrap">
-                        <Users className="w-3.5 h-3.5 text-blue-400" />
-                        <span><span className="text-gray-700 font-bold">{challenge.stats?.participants || 0}</span> Users</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 text-xs text-gray-400 font-medium whitespace-nowrap">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-green-400" />
-                        <span><span className="text-gray-700 font-bold">{challenge.stats?.completionRate || 0}%</span> Won</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 text-xs text-gray-400 font-medium whitespace-nowrap">
-                        <Clock className="w-3.5 h-3.5 text-orange-400" />
-                        <span>Avg. <span className="text-gray-700 font-bold">{challenge.stats?.avgTtfw || 0}s</span></span>
-                      </div>
-                    </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 mt-4 md:mt-0 pt-4 md:pt-0 border-t md:border-0 border-gray-50 shrink-0">
-                  <button className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all opacity-0 group-hover:opacity-100 active:scale-90">
+                <div className="flex items-center justify-end gap-2 shrink-0 border-t sm:border-0 pt-3 sm:pt-0 border-gray-50">
+                  <button className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all md:opacity-0 md:group-hover:opacity-100 active:scale-90">
                     <Trash2 className="w-4 h-4" />
                   </button>
-                  <button className="text-xs font-bold text-blue-600 hover:bg-blue-50 px-3 py-1.5 rounded-lg transition-colors active:scale-95 border border-transparent hover:border-blue-100">
+                  <button className="text-xs font-bold text-blue-600 bg-blue-50/50 sm:bg-transparent hover:bg-blue-50 px-4 py-2 sm:px-3 sm:py-1.5 rounded-lg transition-colors active:scale-95 border border-blue-100 sm:border-transparent sm:hover:border-blue-100">
                     Edit
                   </button>
                 </div>

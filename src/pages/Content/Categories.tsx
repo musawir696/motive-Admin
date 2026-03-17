@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Plus, Trash2, RefreshCw, AlertCircle } from 'lucide-react'
+import { Plus, Trash2, AlertCircle } from 'lucide-react'
 import { backendService } from '../../services/backendService'
 import { ChallengeCategory } from '../../types/database'
 
@@ -54,19 +54,26 @@ export default function Categories() {
   return (
     <div className="space-y-6">
       {/* HEADER */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <h3 className="text-lg font-semibold text-gray-900">Challenge Categories</h3>
 
-        <div className="flex gap-2">
-          <button onClick={fetchCategories} className="p-2 text-gray-400 hover:text-blue-600 transition-colors">
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          </button>
-
+        <div className="flex gap-2 w-full sm:w-auto">
+          
           <button
             onClick={() => setShowForm(!showForm)}
-            className="flex items-center gap-2 bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-blue-700"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
           >
-            <Plus className="w-4 h-4" /> Add
+            {!showForm ? (
+              <>
+                <Plus className="w-4 h-4" />
+                Add Category
+              </>
+            ) : (
+              <>
+                
+                Cancel
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -92,33 +99,38 @@ export default function Categories() {
 
       {/* LIST */}
       {loading ? (
-        <div className="py-10 text-center text-gray-500 font-medium">Loading categories...</div>
+        <div className="py-20 text-center">
+          <div className="w-10 h-10 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-500 font-medium text-sm sm:text-base">Loading categories...</p>
+        </div>
       ) : error ? (
-        <div className="py-10 text-center">
+        <div className="py-12 text-center bg-red-50 rounded-xl border border-red-100">
           <div className="flex items-center justify-center gap-2 text-red-600 mb-2">
             <AlertCircle className="w-5 h-5" />
-            <span className="font-medium">Error loading data</span>
+            <span className="font-semibold">Error loading data</span>
           </div>
-          <p className="text-gray-500 text-sm mb-4">{error}</p>
-          <button onClick={fetchCategories} className="text-blue-600 hover:underline text-sm font-medium">Try Again</button>
+          <p className="text-gray-500 text-xs sm:text-sm mb-4 px-4">{error}</p>
+          <button onClick={fetchCategories} className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors">Try Again</button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {categories.map((cat) => (
-            <div key={cat.id} className="flex justify-between items-center p-4 border border-gray-100 rounded-lg hover:bg-gray-50">
+            <div key={cat.id} className="flex justify-between items-center p-4 border border-gray-100 rounded-xl bg-gray-50 hover:bg-white hover:shadow-sm transition-all group">
               <span
-                className={`px-3 py-1 rounded-full text-sm font-medium border font-sans`}
-                style={{ color: cat.color, backgroundColor: `${cat.color}10`, borderColor: `${cat.color}20` }}
+                className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border truncate`}
+                style={{ color: cat.color, backgroundColor: `${cat.color}05`, borderColor: `${cat.color}20` }}
               >
                 {cat.name}
               </span>
-              <button className="text-red-400 hover:text-red-600 transition-colors">
+              <button className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all opacity-0 group-hover:opacity-100 active:scale-95">
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>
           ))}
           {categories.length === 0 && (
-            <p className="col-span-full text-center text-gray-400 py-10">No categories found in backend.</p>
+            <div className="col-span-full text-center py-20 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
+              <p className="text-gray-400 font-medium text-sm sm:text-base">No categories found.</p>
+            </div>
           )}
         </div>
       )}
