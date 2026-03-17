@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Plus, X, Upload, Trophy, Clock, RefreshCw } from 'lucide-react'
+import { Plus, X, Trophy, Clock, RefreshCw } from 'lucide-react'
 import { backendService } from '../services/backendService'
 import { Badge } from '../types/database'
 
@@ -10,6 +10,7 @@ export default function BadgesPage() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [newBadgeName, setNewBadgeName] = useState('')
   const [newBadgeImage, setNewBadgeImage] = useState('')
+  const [newBadgeDescription, setNewBadgeDescription] = useState('')
 
   const [conditionType, setConditionType] = useState<'challenges_count' | 'time'>('challenges_count')
   const [challengesCount, setChallengesCount] = useState(1)
@@ -44,9 +45,9 @@ export default function BadgesPage() {
       await backendService.createBadge({
         name: newBadgeName,
         slug: newBadgeName.toLowerCase().replace(/\s+/g, '-'),
+        description: newBadgeDescription,
         icon: 'award',
-        color: '#F59E0B',
-        image_url: newBadgeImage || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png',
+        image_url: newBadgeImage || undefined,
         criteria_type: criteria_type as any,
         criteria_value: conditionType === 'challenges_count' ? challengesCount : minTime,
         is_active: true
@@ -55,6 +56,7 @@ export default function BadgesPage() {
       await fetchBadges()
       setNewBadgeName('')
       setNewBadgeImage('')
+      setNewBadgeDescription('')
       setIsModalOpen(false)
     } catch (err: any) {
       alert('Failed to create badge: ' + err.message)
@@ -97,15 +99,22 @@ export default function BadgesPage() {
               >
                 <X className="w-4 h-4" />
               </button>
-              <div className="w-20 h-20 rounded-full bg-gray-50 flex items-center justify-center p-2 overflow-hidden border border-gray-100">
+              <div 
+                className="w-20 h-20 rounded-full bg-gray-50 flex items-center justify-center p-2 overflow-hidden border border-gray-100"
+              >
                 {badge.image_url ? (
                   <img src={badge.image_url} alt={badge.name} className="w-full h-full object-contain" />
                 ) : (
                    <span className="text-2xl font-bold text-gray-300">{badge.name.charAt(0)}</span>
                 )}
               </div>
-              <div className="text-center">
-                <p className="font-semibold text-gray-900 text-sm">{badge.name}</p>
+              <div className="text-center w-full px-2">
+                <p className="font-bold text-gray-900 text-sm truncate" title={badge.name}>{badge.name}</p>
+                {badge.description && (
+                  <p className="text-[10px] text-gray-400 mt-0.5 line-clamp-2" title={badge.description}>
+                    {badge.description}
+                  </p>
+                )}
                 <div className="flex items-center justify-center gap-1 mt-1 text-xs text-gray-500">
                   {badge.criteria_type === 'streak' ? (
                        <>
@@ -203,17 +212,26 @@ export default function BadgesPage() {
               )}
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={newBadgeImage}
-                    onChange={(e) => setNewBadgeImage(e.target.value)}
-                    placeholder="https://..."
-                    className="flex-1 px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-                  />
-                  <div className="p-2 border border-gray-200 rounded-lg bg-gray-50 text-gray-400">
-                    <Upload className="w-5 h-5" />
+                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <textarea
+                  value={newBadgeDescription}
+                  onChange={(e) => setNewBadgeDescription(e.target.value)}
+                  placeholder="e.g. Earned after completes 7 days streak"
+                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm h-20 resize-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={newBadgeImage}
+                      onChange={(e) => setNewBadgeImage(e.target.value)}
+                      placeholder="https://..."
+                      className="flex-1 px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                    />
                   </div>
                 </div>
               </div>

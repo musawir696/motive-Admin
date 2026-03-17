@@ -103,7 +103,7 @@ export const backendService = {
   async getBadges(): Promise<Badge[]> {
     const { data, error } = await supabase
       .from('badges')
-      .select('*')
+      .select('id, name, slug, description, icon, image_url, criteria_type, criteria_value, is_active')
       .order('name', { ascending: true });
     
     if (error) throw error;
