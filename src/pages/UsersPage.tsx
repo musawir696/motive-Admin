@@ -32,6 +32,7 @@ export default function UsersPage() {
   }, [])
 
   const filteredUsers = users.filter(user => {
+    if (user.is_admin) return false
     const matchesSearch = user.name.toLowerCase().includes(search.toLowerCase()) || 
                          user.email.toLowerCase().includes(search.toLowerCase())
     const matchesCategory = categoryFilter === 'All' || user.challenge_category === categoryFilter
