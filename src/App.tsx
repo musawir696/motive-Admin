@@ -8,22 +8,40 @@ import FeedPage from './pages/FeedPage'
 import SettingsPage from './pages/SettingsPage'
 import BadgesPage from './pages/BadgesPage'
 import UserDetailPage from './pages/UserDetailPage'
+import { Navigate, Outlet } from 'react-router-dom'
+import { useStore } from './store/useStore'
+import LoginPage from './pages/LoginPage'
 import { backendService } from './services/backendService'
 import { Loader2 } from 'lucide-react'
+import { supabase } from './lib/supabaseClient'
+
+const ProtectedRoute = () => {
+  const admin = useStore((state) => state.admin)
+  if (!admin) return <Navigate to="/login" replace />
+  return <Outlet />
+}
 
 const router = createBrowserRouter([
-  
+  {
+    path: '/login',
+    element: <LoginPage />,
+  },
   {
     path: '/',
-    element: <DashboardLayout />,
+    element: <ProtectedRoute />,
     children: [
-      { index: true, element: <Dashboard /> },
-      { path: 'users', element: <UsersPage /> },
-      { path: 'users/:id', element: <UserDetailPage /> },
-      { path: 'content', element: <ContentPage /> },
-      { path: 'feed', element: <FeedPage /> },
-      { path: 'settings', element: <SettingsPage /> },
-      { path: 'badges', element: <BadgesPage /> },
+      {
+        element: <DashboardLayout />,
+        children: [
+          { index: true, element: <Dashboard /> },
+          { path: 'users', element: <UsersPage /> },
+          { path: 'users/:id', element: <UserDetailPage /> },
+          { path: 'content', element: <ContentPage /> },
+          { path: 'feed', element: <FeedPage /> },
+          { path: 'settings', element: <SettingsPage /> },
+          { path: 'badges', element: <BadgesPage /> },
+        ],
+      },
     ],
   },
 ])
@@ -31,12 +49,28 @@ const router = createBrowserRouter([
 function App() {
   const [isInitializing, setIsInitializing] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const setAdmin = useStore((state) => state.setAdmin)
 
   useEffect(() => {
     const initApp = async () => {
       try {
         console.log('Verifying Supabase connection...')
-        // Fetch a  data to verify connection
+        
+        // 1. Check for existing session
+        const { data: { session } } = await supabase.auth.getSession()
+        
+        if (session?.user) {
+          // 2. Verify admin status
+          const isAdmin = await backendService.isAdmin()
+          if (isAdmin) {
+            setAdmin(session.user)
+          } else {
+            await backendService.signOut()
+            setAdmin(null)
+          }
+        }
+
+        // 3. Verify general connectivity
         await backendService.getCategories()
         console.log('Connected to Supabase successfully')
         setIsInitializing(false)
@@ -48,7 +82,7 @@ function App() {
     }
 
     initApp()
-  }, [])
+  }, [setAdmin])
 
   if (isInitializing) {
     return (

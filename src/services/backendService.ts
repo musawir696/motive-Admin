@@ -29,8 +29,7 @@ export const backendService = {
     
     if (error) throw error;
 
-    // Process the data to set the 'challenge_category' virtual field
-    // We prioritize the title of an ongoing challenge, then fall back to the category name
+   
     const profiles = (data || []).map((p: any) => {
       const ongoing = p.user_challenges?.find((uc: any) => uc.status === 'ongoing');
       const challengeTitle = ongoing?.challenges?.title;
@@ -43,6 +42,42 @@ export const backendService = {
     });
 
     return profiles;
+  },
+
+  async getProfileById(id: string): Promise<any> {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select(`
+        *,
+        challenge_categories!main_challenge_category_id (
+          name,
+          color
+        ),
+        user_challenges (
+          status,
+          created_at,
+          challenges (
+            title,
+            description
+          )
+        )
+      `)
+      .eq('id', id)
+      .single();
+    
+    if (error) throw error;
+
+    // Process data for a cleaner UI structure
+    const ongoingChallenge = data.user_challenges?.find((uc: any) => uc.status === 'ongoing');
+    const completedChallenges = data.user_challenges?.filter((uc: any) => uc.status === 'completed') || [];
+
+    return {
+      ...data,
+      current_challenge_title: ongoingChallenge?.challenges?.title || 'No active challenge',
+      category_name: data.challenge_categories?.name || 'N/A',
+      completed_count: completedChallenges.length,
+      recent_challenges: data.user_challenges?.slice(0, 5) || []
+    };
   },
 
   async getCategories(): Promise<ChallengeCategory[]> {
@@ -58,7 +93,7 @@ export const backendService = {
   async getChallenges(): Promise<Challenge[]> {
     const { data, error } = await supabase
       .from('challenges')
-      .select('*')
+      .select('id, category_id, title, description, icon, created_by_admin, is_global, is_active, created_at, updated_at')
       .order('created_at', { ascending: false });
     
     if (error) throw error;
@@ -115,6 +150,36 @@ export const backendService = {
     return data || [];
   },
 
+  async createCategory(category: Partial<ChallengeCategory>): Promise<ChallengeCategory> {
+    const { data, error } = await supabase
+      .from('challenge_categories')
+      .insert([category])
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  },
+
+  async createChallenge(challenge: Partial<Challenge>): Promise<Challenge> {
+    const { data, error } = await supabase
+      .from('challenges')
+      .insert([challenge])
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  },
+
+  async createQuote(quote: any): Promise<any> {
+    const { data, error } = await supabase
+      .from('motivational_quotes')
+      .insert([quote])
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  },
+
   async createBadge(badge: Partial<Badge>): Promise<Badge> {
     const { data, error } = await supabase
       .from('badges')
@@ -124,5 +189,49 @@ export const backendService = {
     
     if (error) throw error;
     return data;
+  },
+
+ async signIn(email: string, password: string) {
+  const timestamp = new Date().toISOString();
+
+  // Only allow the specific admin email
+  if (email !== 'admin@test.com') {
+    console.log(` [ADMIN LOGIN FAILED] ${timestamp} - Invalid admin email: ${email}`);
+    throw new Error('Access denied: Invalid admin email.');
+  }
+
+  // Sign in with Supabase Auth
+  const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  if (authError) {
+    console.log(` [ADMIN LOGIN FAILED] ${timestamp} - ${email} - Error: ${authError.message}`);
+    throw authError;
+  }
+
+  // Successful login
+  console.log(` [ADMIN LOGIN SUCCESS] ${timestamp} - ${email}`);
+
+  return authData;
+},
+  async signOut() {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+  },
+
+  async isAdmin(): Promise<boolean> {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return false;
+
+    const { data: profile, error } = await supabase
+      .from('profiles')
+      .select('is_admin')
+      .eq('id', user.id)
+      .single();
+
+    if (error || !profile) return false;
+    return profile.is_admin;
   }
 };
