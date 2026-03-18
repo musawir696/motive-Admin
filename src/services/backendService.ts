@@ -48,7 +48,7 @@ export const backendService = {
     const { data, error } = await supabase
       .from('profiles')
       .select(`
-        id, name, email, avatar_url, created_at, current_streak, improvement_timeline_days, timer_mode, personal_best_ttfw_seconds, is_admin, main_challenge_category_id,
+        id, name, email, avatar_url, created_at, current_streak, improvement_timeline_days, timer_mode, personal_best_ttfw_seconds, is_admin, main_challenge_category_id, total_challenges_completed,
         challenge_categories!main_challenge_category_id (
           name,
           color
@@ -75,7 +75,7 @@ export const backendService = {
       ...data,
       current_challenge_title: ongoingChallenge?.challenges?.title || 'No active challenge',
       category_name: data.challenge_categories?.name || 'N/A',
-      completed_count: completedChallenges.length,
+      completed_count: data.total_challenges_completed || 0,
       recent_challenges: data.user_challenges?.slice(0, 5) || []
     };
   },
