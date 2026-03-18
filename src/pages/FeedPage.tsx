@@ -48,17 +48,32 @@ export default function FeedPage() {
               <div className="p-4 sm:p-5">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4 sm:gap-0">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold">
-                      {post.userName?.charAt(0) || 'U'}
-                    </div>
+                    {post.avatarUrl ? (
+                      <img 
+                        src={post.avatarUrl} 
+                        alt={post.userName} 
+                        className="w-10 h-10 rounded-full object-cover ring-2 ring-indigo-50"
+                        onError={(e) => {
+                          // Fallback if image fails to load
+                          (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(post.userName || 'U')}&background=E0E7FF&color=4338CA&bold=true`
+                        }}
+                      />
+                    ) : (
+                      <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold border border-indigo-200 shadow-sm">
+                        {post.userName?.charAt(0).toUpperCase() || 'U'}
+                      </div>
+                    )}
                     <div>
-                      <h4 className="font-semibold text-gray-900 text-sm sm:text-base">{post.userName || 'Unknown User'}</h4>
-                      <p className="text-xs sm:text-sm text-gray-500">{new Date(post.created_at).toLocaleDateString()}</p>
+                      <h4 className="font-semibold text-gray-900 text-sm sm:text-base leading-tight">{post.userName || 'Unknown User'}</h4>
+                      <p className="text-xs sm:text-sm text-gray-400 font-medium">
+                        {new Date(post.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                      </p>
                     </div>
                   </div>
                   {post.badge_id && (
-                    <div className="bg-amber-100 text-amber-900 px-2 py-1 rounded-md text-xs sm:text-sm font-medium flex items-center gap-1">
-                      <Medal className="w-3 h-3 sm:w-4 sm:h-4" /> Badge
+                    <div className="bg-gradient-to-r from-amber-50 to-orange-50 text-amber-700 px-3 py-1 rounded-full text-xs font-bold border border-amber-100 flex items-center gap-1.5 shadow-sm">
+                      <Medal className="w-3.5 h-3.5" /> 
+                      <span className="uppercase tracking-wider">Badge Earned</span>
                     </div>
                   )}
                 </div>

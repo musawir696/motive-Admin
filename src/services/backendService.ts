@@ -114,19 +114,21 @@ export const backendService = {
     const { data, error } = await supabase
       .from('feed_posts')
       .select(`
-        id, user_id, post_type, challenge_title, ttfw_seconds, likes_count, comments_count, created_at,
+        id, user_id, post_type, challenge_title, ttfw_seconds, likes_count, comments_count, badge_id, created_at,
         profiles (
-          name
+          name,
+          avatar_url
         )
       `)
       .order('created_at', { ascending: false });
     
     if (error) throw error;
     
-    // Map the name from the join to the userName field 
+    // Map the fields from the join to the flat view object
     return (data || []).map((post: any) => ({
       ...post,
-      userName: post.profiles?.name || 'Unknown User'
+      userName: post.profiles?.name || 'Unknown User',
+      avatarUrl: post.profiles?.avatar_url
     }));
   },
 

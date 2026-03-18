@@ -79,6 +79,7 @@ export interface FeedPost {
   is_active: boolean;
   created_at: string;
   userName?: string; // Virtual field for UI
+  avatarUrl?: string; // Virtual field for UI
 }
 
 export interface DailyActivity {
