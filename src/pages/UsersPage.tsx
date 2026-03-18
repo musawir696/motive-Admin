@@ -98,7 +98,7 @@ export default function UsersPage() {
         ) : (
           <table className="min-w-full text-left border-collapse">
             <thead className="bg-gray-50">
-              <tr className="text-xs uppercase text-gray-500 font-semibold tracking-wider border-b border-gray-100">
+              <tr className="text-xs  text-gray-500 font-semibold tracking-wider border-b border-gray-100">
                 <th className="px-4 py-3">User</th>
                 <th className="px-4 py-3">Main Challenge</th>
                 <th className="px-4 py-3">Current Streak</th>

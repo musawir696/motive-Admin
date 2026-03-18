@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft, User, Mail, Calendar, Trophy, Activity, Clock, CheckCircle, List } from 'lucide-react'
+import { ArrowLeft, User, Mail, Calendar, Trophy, Activity, Clock, CheckCircle } from 'lucide-react'
 import { backendService } from '../services/backendService'
 
 export default function UserDetailPage() {
@@ -23,22 +23,26 @@ export default function UserDetailPage() {
         setLoading(false)
       }
     }
-
     fetchUserData()
   }, [id])
 
+  const getInitial = (name: string | undefined) => {
+    if (!name) return 'U'
+    return name.charAt(0).toUpperCase()
+  }
+
   if (loading) return (
-    <div className="flex flex-col items-center justify-center min-h-[400px] px-4">
-      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+    <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50 px-2">
+      <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-gray-900"></div>
       <p className="mt-4 text-gray-600 font-medium text-center">Loading user details...</p>
     </div>
   )
 
   if (error || !user) {
     return (
-      <div className="flex flex-col items-center justify-center h-96 px-4">
-        <h2 className="text-xl font-semibold text-red-600 text-center">{error || 'User not found'}</h2>
-        <button onClick={() => navigate('/users')} className="mt-4 text-blue-600 hover:underline">
+      <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50 px-2">
+        <h2 className="text-2xl font-semibold text-red-600 text-center">{error || 'User not found'}</h2>
+        <button onClick={() => navigate('/users')} className="mt-6 px-6 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">
           Back to Users
         </button>
       </div>
@@ -46,106 +50,107 @@ export default function UserDetailPage() {
   }
 
   return (
-    <div className="space-y-6 w-full px-4 sm:px-6 md:px-8 lg:px-12">
+    <div className="h-screen w-full px-2 sm:px-4 md:px-6 lg:px-8 py-6 bg-slate-50 flex flex-col justify-start overflow-hidden">
       {/* Back Button */}
       <button
         onClick={() => navigate('/users')}
-        className="flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-colors mb-2"
+        className="flex items-center gap-2 text-slate-400 hover:text-slate-600 transition-all duration-200 group mb-4"
       >
-        <ArrowLeft className="w-4 h-4" /> Back to Users
+        <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" /> 
+        <span className="text-sm font-medium capitalize">Back to users</span>
       </button>
 
       {/* Profile Header */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6">
-        <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 shrink-0">
+      <div className="bg-white rounded-2xl shadow-lg border border-slate-100/60 p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50/40 rounded-full -mr-12 -mt-12 blur-3xl"></div>
+        <div className="absolute bottom-0 left-0 w-24 h-24 bg-indigo-50/40 rounded-full -ml-8 -mb-8 blur-2xl"></div>
+        
+        <div className="w-20 h-20 rounded-2xl flex items-center justify-center shrink-0 shadow-inner border border-slate-100 ring-4 ring-white overflow-hidden">
           {user.avatar_url ? (
-            <img src={user.avatar_url} alt={user.name} className="w-full h-full object-cover rounded-full" />
+            <img src={user.avatar_url} alt={user.name} className="w-full h-full object-cover rounded-2xl" />
           ) : (
-            <User className="w-10 h-10" />
+            <div className="w-full h-full bg-blue-600 flex items-center justify-center rounded-2xl">
+              <span className="text-white text-3xl font-bold">{getInitial(user.name)}</span>
+            </div>
           )}
         </div>
-        <div className="flex-1 w-full sm:w-auto">
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">{user.name}</h1>
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 mt-2 text-gray-500 text-sm sm:text-base">
-            <div className="flex items-center gap-1.5">
-              <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
-              <span>{user.email}</span>
+        
+        <div className="flex-1 w-full sm:w-auto relative z-10">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight capitalize">{user.name}</h1>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 mt-2 text-slate-500">
+            <div className="flex items-center gap-2 group cursor-default">
+              <Mail className="w-4 h-4 text-slate-300 transition-colors group-hover:text-blue-400" />
+              <span className="text-sm">{user.email?.toLowerCase()}</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 sm:w-5 sm:h-5" />
-              <span className="font-medium">Joined {new Date(user.created_at).toLocaleDateString()}</span>
+            <div className="flex items-center gap-2 group cursor-default">
+              <Calendar className="w-4 h-4 text-slate-300 transition-colors group-hover:text-blue-400" />
+              <span className="text-sm lowercase">Joined {new Date(user.created_at).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}</span>
             </div>
           </div>
         </div>
-        <div className="px-4 py-2 bg-green-50 text-green-700 rounded-full text-xs sm:text-sm font-bold border border-green-100 shrink-0">
-          ACTIVE
+
+        <div className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-xs font-medium border border-emerald-100/50 shrink-0 self-center sm:self-start capitalize">
+          Active
         </div>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-        <StatBox icon={<Trophy className="text-orange-500" />} label="Goal" value={user.category_name} />
-        <StatBox icon={<Activity className="text-blue-500" />} label="Streak" value={`${user.current_streak || 0} Days`} />
-        <StatBox icon={<CheckCircle className="text-green-500" />} label="Total Challenges Completed" value={`${user.completed_count}`} />
-        <StatBox icon={<Clock className="text-purple-500" />} label="Timeline" value={`${user.improvement_timeline_days} Days`} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-15">
+        <StatBox icon={<Trophy className="w-5 h-5" />} label="Goal" value={user.category_name} color="amber" />
+        <StatBox icon={<Activity className="w-5 h-5" />} label="Streak" value={`${user.current_streak || 0} days`} color="indigo" />
+        <StatBox icon={<CheckCircle className="w-5 h-5" />} label="Total challenges" value={`${user.completed_count}`} color="emerald" />
+        <StatBox icon={<Clock className="w-5 h-5" />} label="Improvement timeline" value={`${user.improvement_timeline_days} days`} color="rose" />
       </div>
 
-      {/* Current Info & Recent Activity */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Current Info */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
-          <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-            <Activity className="w-5 h-5 text-blue-600" /> Current Status
-          </h3>
-          <div className="space-y-3 sm:space-y-4 text-sm sm:text-base">
-            <div>
-              <p className="text-xs sm:text-sm font-bold text-gray-400 uppercase">Active Challenge</p>
-              <p className="font-semibold text-gray-800 mt-0.5">{user.current_challenge_title || 'N/A'}</p>
-            </div>
-            <div>
-              <p className="text-xs sm:text-sm font-bold text-gray-400 uppercase">Timer Mode</p>
-              <p className="font-medium text-gray-700 mt-0.5">{user.timer_mode?.replace(/_/g, ' ') || 'Default'}</p>
-            </div>
-            <div>
-              <p className="text-xs sm:text-sm font-bold text-gray-400 uppercase">Personal Best (TTFW)</p>
-              <p className="font-medium text-gray-700 mt-0.5">{user.personal_best_ttfw_seconds ? `${user.personal_best_ttfw_seconds}s` : 'N/A'}</p>
-            </div>
+      {/* Current Status */}
+      <div className="mt-10 bg-gradient-to-br from-blue-50 via-blue-100 to-white rounded-3xl shadow-lg border border-blue-100 p-6 sm:p-8 flex flex-col justify-between min-h-[220px]">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-200 ring-4 ring-blue-50">
+            <Activity className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h3 className="text-lg sm:text-xl font-bold text-slate-900 capitalize tracking-tight">Current Status</h3>
+            <p className="text-sm text-slate-500 font-medium">Real-time user performance metrics</p>
           </div>
         </div>
-
-        {/* Recent Activity */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
-          <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-            <List className="w-5 h-5 text-purple-600" /> Recent Activity
-          </h3>
-          <div className="space-y-3 sm:space-y-4">
-            {user.recent_challenges?.length > 0 ? (
-              user.recent_challenges.map((uc: any, idx: number) => (
-                <div key={idx} className="flex items-center justify-between p-2 sm:p-3 rounded-lg bg-gray-50 border border-gray-100">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full ${uc.status === 'completed' ? 'bg-green-500' : 'bg-blue-500'}`} />
-                    <span className="text-sm sm:text-base font-medium text-gray-700">{uc.challenges?.title}</span>
-                  </div>
-                  <span className="text-[10px] sm:text-xs font-bold text-gray-400">
-                    {new Date(uc.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' })}
-                  </span>
-                </div>
-              ))
-            ) : (
-              <p className="text-sm sm:text-base text-gray-400 italic text-center py-6">No activity found.</p>
-            )}
-          </div>
+        
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <InfoItem label="Active Challenge" value={user.current_challenge_title || 'None'} bgColor="bg-blue-50" />
+          <InfoItem label="Timer Mode" value={user.timer_mode?.replace(/_/g, ' ') || 'Default'} bgColor="bg-blue-50" />
+          <InfoItem label="Personal Best (TTFW)" value={user.personal_best_ttfw_seconds ? `${user.personal_best_ttfw_seconds}s` : 'No record'} bgColor="bg-blue-50" />
         </div>
       </div>
     </div>
   )
 }
 
-function StatBox({ icon, label, value }: { icon: any; label: string; value: string }) {
+function StatBox({ icon, label, value, color }: { icon: any; label: string; value: string; color: string }) {
+  const colorClasses: Record<string, string> = {
+    amber: 'bg-amber-50 text-amber-600',
+    indigo: 'bg-indigo-50 text-indigo-600',
+    emerald: 'bg-emerald-50 text-emerald-600',
+    rose: 'bg-rose-50 text-rose-600',
+    blue: 'bg-blue-50 text-blue-600',
+  }
+
   return (
-    <div className="bg-white p-4 sm:p-5 rounded-xl border border-gray-100 shadow-sm flex flex-col gap-1">
-      <div className="flex items-center gap-2 mb-1">{icon}<span className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider">{label}</span></div>
-      <p className="text-base sm:text-lg font-bold text-gray-900">{value}</p>
+    <div className={`p-4 sm:p-5 rounded-2xl flex flex-col gap-3 shadow-md hover:shadow-lg transition-all duration-300 ${colorClasses[color]}`}>
+      <div className="flex items-center gap-2">
+        <div className="p-2.5 rounded-xl bg-white shadow">{icon}</div>
+      </div>
+      <div className="space-y-1">
+        <span className="text-[13px] font-medium text-slate-500 capitalize tracking-tight block">{label}</span>
+        <p className="text-lg sm:text-xl font-semibold text-slate-800 tracking-tight">{value}</p>
+      </div>
+    </div>
+  )
+}
+
+function InfoItem({ label, value, bgColor }: { label: string; value: string; bgColor?: string }) {
+  return (
+    <div className={`flex flex-col gap-1 p-3 sm:p-4 rounded-2xl ${bgColor || 'bg-white'} shadow-sm border border-transparent hover:border-slate-100 transition-all duration-300`}>
+      <p className="text-xs sm:text-sm font-bold text-blue-600 capitalize tracking-widest">{label}</p>
+      <p className="text-lg sm:text-xl text-slate-800 font-semibold leading-tight">{value}</p>
     </div>
   )
 }

@@ -67,16 +67,14 @@ export const backendService = {
     
     if (error) throw error;
 
-    // Process data for a cleaner UI structure
+    
     const ongoingChallenge = data.user_challenges?.find((uc: any) => uc.status === 'ongoing');
-    const completedChallenges = data.user_challenges?.filter((uc: any) => uc.status === 'completed') || [];
-
+    
     return {
       ...data,
       current_challenge_title: ongoingChallenge?.challenges?.title || 'No active challenge',
       category_name: data.challenge_categories?.name || 'N/A',
-      completed_count: data.total_challenges_completed || 0,
-      recent_challenges: data.user_challenges?.slice(0, 5) || []
+      completed_count: data.total_challenges_completed || 0
     };
   },
 
