@@ -99,15 +99,15 @@ export default function UserDetailPage() {
           </h3>
           <div className="space-y-3 sm:space-y-4 text-sm sm:text-base">
             <div>
-              <p className="text-xs sm:text-sm font-bold text-gray-400 uppercase">Active Challenge</p>
+              <p className="text-xs sm:text-sm font-bold text-gray-400 ">Active Challenge</p>
               <p className="font-semibold text-gray-800 mt-0.5">{user.current_challenge_title || 'N/A'}</p>
             </div>
             <div>
-              <p className="text-xs sm:text-sm font-bold text-gray-400 uppercase">Timer Mode</p>
+              <p className="text-xs sm:text-sm font-bold text-gray-400 ">Timer Mode</p>
               <p className="font-medium text-gray-700 mt-0.5">{user.timer_mode?.replace(/_/g, ' ') || 'Default'}</p>
             </div>
             <div>
-              <p className="text-xs sm:text-sm font-bold text-gray-400 uppercase">Personal Best (TTFW)</p>
+              <p className="text-xs sm:text-sm font-bold text-gray-400 ">Personal Best (TTFW)</p>
               <p className="font-medium text-gray-700 mt-0.5">{user.personal_best_ttfw_seconds ? `${user.personal_best_ttfw_seconds}s` : 'N/A'}</p>
             </div>
           </div>
