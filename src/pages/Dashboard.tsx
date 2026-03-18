@@ -62,13 +62,22 @@ export default function Dashboard() {
       
       setActivityData(last7DaysActivity)
 
-      // Category Pie Chart
+      // Category Popularity (Based on User Goals)
+      const categoryPopularity: Record<string, number> = {}
+      profiles.forEach(p => {
+        const catId = p.main_challenge_category_id
+        if (catId) {
+          categoryPopularity[catId] = (categoryPopularity[catId] || 0) + 1
+        }
+      })
+
       const catCounts = categories.map(cat => ({
         name: cat.name,
-        value: challenges.filter(c => c.category_id === cat.id).length,
+        value: categoryPopularity[cat.id] || 0,
         color: cat.color || '#3B82F6'
-      }))
-      setCategoryData(catCounts.filter(c => c.value > 0))
+      })).filter(c => c.value > 0)
+      
+      setCategoryData(catCounts)
     } catch (err) {
       console.error('Error fetching dashboard data:', err)
     } finally {
