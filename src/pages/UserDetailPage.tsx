@@ -86,7 +86,7 @@ export default function UserDetailPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         <StatBox icon={<Trophy className="text-orange-500" />} label="Goal" value={user.category_name} />
         <StatBox icon={<Activity className="text-blue-500" />} label="Streak" value={`${user.current_streak || 0} Days`} />
-        <StatBox icon={<CheckCircle className="text-green-500" />} label="Completed" value={`${user.completed_count}`} />
+        <StatBox icon={<CheckCircle className="text-green-500" />} label="Total Challenges Completed" value={`${user.completed_count}`} />
         <StatBox icon={<Clock className="text-purple-500" />} label="Timeline" value={`${user.improvement_timeline_days} Days`} />
       </div>
 
