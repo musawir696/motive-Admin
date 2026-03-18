@@ -37,12 +37,29 @@ export default function Dashboard() {
         { name: 'Avg. Time to Win', value: `${avgTtfw}m`, change: '-2.1%', icon: Clock, color: 'text-orange-600', bg: 'bg-orange-100' },
       ])
 
-      // Activity Chart (Last 7 days)
-      const last7DaysActivity = activity.slice(-7).map(a => ({
-        name: new Date(a.activity_date).toLocaleDateString(undefined, { weekday: 'short' }),
-        completed: a.challenges_completed,
-        active: a.challenges_assigned
-      }))
+      // Activity Chart (Aggregate by date for last 7 days)
+      const dailyStats: Record<string, { completed: number, activeUsers: Set<string>, rawDate: string }> = {}
+      
+      activity.forEach(a => {
+        const dateKey = a.activity_date.split('T')[0] // YYYY-MM-DD
+        if (!dailyStats[dateKey]) {
+          dailyStats[dateKey] = { completed: 0, activeUsers: new Set(), rawDate: a.activity_date }
+        }
+        dailyStats[dateKey].completed += a.challenges_completed || 0
+        if (a.challenges_completed > 0 || a.challenges_assigned > 0) {
+          dailyStats[dateKey].activeUsers.add(a.user_id)
+        }
+      })
+
+      const last7DaysActivity = Object.keys(dailyStats)
+        .sort() // Chronological order
+        .slice(-7)
+        .map(dateKey => ({
+          name: new Date(dailyStats[dateKey].rawDate).toLocaleDateString(undefined, { weekday: 'short' }),
+          completed: dailyStats[dateKey].completed,
+          active: dailyStats[dateKey].activeUsers.size
+        }))
+      
       setActivityData(last7DaysActivity)
 
       // Category Pie Chart
@@ -64,7 +81,7 @@ export default function Dashboard() {
   }, [])
 
   return (
-    <div className="space-y-6 px-4 sm:px-6 md:px-8 lg:px-12">
+    <div className="space-y-6 px-4 sm:px-6 md:px-8 lg:px-12 pb-10">
       <h2 className="text-xl font-semibold text-gray-900">Dashboard Overview</h2>
 
       {/* Stats Grid */}
@@ -117,33 +134,35 @@ export default function Dashboard() {
         {/* Categories Chart */}
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-50">
           <h3 className="text-lg font-medium text-gray-900 mb-4">Popular Categories</h3>
-          <div className="h-80">
+          <div className="flex flex-col h-[350px]">
             {loading && categoryData.length === 0 ? (
               <div className="w-full h-full flex items-center justify-center animate-pulse bg-gray-50 rounded-lg text-gray-400 ">Loading chart...</div>
             ) : (
               <>
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={categoryData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={60}
-                      outerRadius={100}
-                      paddingAngle={5}
-                      dataKey="value"
-                    >
-                      {categoryData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
-                <div className="flex flex-wrap justify-center gap-4 mt-2">
+                <div className="flex-1 min-h-0">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={categoryData}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={60}
+                        outerRadius={90}
+                        paddingAngle={5}
+                        dataKey="value"
+                      >
+                        {categoryData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 mt-4 pb-2">
                   {categoryData.map((entry) => (
-                    <div key={entry.name} className="flex items-center text-xs text-gray-600">
-                      <div className="w-2.5 h-2.5 rounded-full mr-2" style={{ backgroundColor: entry.color }}></div>
+                    <div key={entry.name} className="flex items-center text-xs text-gray-600 whitespace-nowrap">
+                      <div className="w-2.5 h-2.5 rounded-full mr-2 shrink-0" style={{ backgroundColor: entry.color }}></div>
                       {entry.name}
                     </div>
                   ))}

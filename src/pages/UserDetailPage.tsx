@@ -50,7 +50,7 @@ export default function UserDetailPage() {
   }
 
   return (
-    <div className="h-screen w-full px-2 sm:px-4 md:px-6 lg:px-8 py-6 bg-slate-50 flex flex-col justify-start overflow-hidden">
+    <div className="min-h-full w-full px-2 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 bg-slate-50 flex flex-col justify-start">
       {/* Back Button */}
       <button
         onClick={() => navigate('/users')}
@@ -95,7 +95,7 @@ export default function UserDetailPage() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-15">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
         <StatBox icon={<Trophy className="w-5 h-5" />} label="Goal" value={user.category_name} color="amber" />
         <StatBox icon={<Activity className="w-5 h-5" />} label="Streak" value={`${user.current_streak || 0} days`} color="indigo" />
         <StatBox icon={<CheckCircle className="w-5 h-5" />} label="Total challenges" value={`${user.completed_count}`} color="emerald" />
@@ -103,7 +103,7 @@ export default function UserDetailPage() {
       </div>
 
       {/* Current Status */}
-      <div className="mt-10 bg-gradient-to-br from-blue-50 via-blue-100 to-white rounded-3xl shadow-lg border border-blue-100 p-6 sm:p-8 flex flex-col justify-between min-h-[220px]">
+      <div className="mt-6 bg-gradient-to-br from-blue-50 via-blue-100 to-white rounded-3xl shadow-lg border border-blue-100 p-6 sm:p-8 flex flex-col justify-between min-h-[180px]">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-200 ring-4 ring-blue-50">
             <Activity className="w-5 h-5 text-white" />
