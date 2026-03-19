@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts'
 import { Users, CheckCircle, TrendingUp, Clock } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { backendService } from '../services/backendService'
 
 export default function Dashboard() {
-  const [stats, setStats] = useState([
-    { name: 'Active Users', value: '0', change: '+0%', icon: Users, color: 'text-blue-600', bg: 'bg-blue-100' },
-    { name: 'Challenges Completed', value: '0', change: '+0%', icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-100' },
-    { name: 'Avg. Streak', value: '0 Days', change: '+0%', icon: TrendingUp, color: 'text-purple-600', bg: 'bg-purple-100' },
-    { name: 'Avg. Time to Win', value: '0m', change: '+0%', icon: Clock, color: 'text-orange-600', bg: 'bg-orange-100' },
+  const navigate = useNavigate()
+  const [stats, setStats] = useState<{ name: string; value: string; change: string; icon: any; color: string; bg: string; link: string | null }[]>([
+    { name: 'Active Users', value: '0', change: '+0%', icon: Users, color: 'text-blue-600', bg: 'bg-blue-100', link: '/users' },
+    { name: 'Challenges Completed', value: '0', change: '+0%', icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-100', link: '/feed' },
+    { name: 'Avg. Streak', value: '0 Days', change: '+0%', icon: TrendingUp, color: 'text-purple-600', bg: 'bg-purple-100', link: null },
+    { name: 'Avg. Time to Win', value: '0m', change: '+0%', icon: Clock, color: 'text-orange-600', bg: 'bg-orange-100', link: null },
   ])
 
   const [activityData, setActivityData] = useState<any[]>([])
@@ -18,7 +20,7 @@ export default function Dashboard() {
   const fetchData = async () => {
     setLoading(true)
     try {
-      const [profiles, challenges, activity, categories] = await Promise.all([
+      const [profiles, , activity, categories] = await Promise.all([
         backendService.getProfiles(),
         backendService.getChallenges(),
         backendService.getDailyActivity(),
@@ -31,10 +33,10 @@ export default function Dashboard() {
       const avgTtfw = profiles.length ? Math.round(profiles.reduce((sum, p) => sum + (p.personal_best_ttfw_seconds || 0), 0) / profiles.length / 60) : 0
 
       setStats([
-        { name: 'Active Users', value: profiles.length.toLocaleString(), change: '+12.5%', icon: Users, color: 'text-blue-600', bg: 'bg-blue-100' },
-        { name: 'Challenges Completed', value: totalChallenges > 1000 ? `${(totalChallenges / 1000).toFixed(1)}k` : totalChallenges.toString(), change: '+15.1%', icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-100' },
-        { name: 'Avg. Streak', value: `${avgStreak} Days`, change: '+4.3%', icon: TrendingUp, color: 'text-purple-600', bg: 'bg-purple-100' },
-        { name: 'Avg. Time to Win', value: `${avgTtfw}m`, change: '-2.1%', icon: Clock, color: 'text-orange-600', bg: 'bg-orange-100' },
+        { name: 'Active Users', value: profiles.length.toLocaleString(), change: '+12.5%', icon: Users, color: 'text-blue-600', bg: 'bg-blue-100', link: '/users' },
+        { name: 'Challenges Completed', value: totalChallenges > 1000 ? `${(totalChallenges / 1000).toFixed(1)}k` : totalChallenges.toString(), change: '+15.1%', icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-100', link: '/feed' },
+        { name: 'Avg. Streak', value: `${avgStreak} Days`, change: '+4.3%', icon: TrendingUp, color: 'text-purple-600', bg: 'bg-purple-100', link: null },
+        { name: 'Avg. Time to Win', value: `${avgTtfw}m`, change: '-2.1%', icon: Clock, color: 'text-orange-600', bg: 'bg-orange-100', link: null },
       ])
 
       // Activity Chart
@@ -95,8 +97,8 @@ export default function Dashboard() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {stats.map((item) => (
-          <div key={item.name} className="bg-white shadow-sm rounded-xl p-6 transition-all duration-200 hover:shadow-md">
+        {stats.map((item) => {
+          const inner = (
             <div className="flex items-center">
               <div className={`p-3 rounded-lg ${item.bg}`}>
                 <item.icon className={`w-6 h-6 ${item.color}`} />
@@ -113,8 +115,21 @@ export default function Dashboard() {
                 </dl>
               </div>
             </div>
-          </div>
-        ))}
+          )
+          return item.link ? (
+            <button
+              key={item.name}
+              onClick={() => navigate(item.link!)}
+              className="bg-white shadow-sm rounded-xl p-6 transition-all duration-200 hover:shadow-md hover:ring-2 hover:ring-blue-100 hover:-translate-y-0.5 text-left w-full cursor-pointer"
+            >
+              {inner}
+            </button>
+          ) : (
+            <div key={item.name} className="bg-white shadow-sm rounded-xl p-6 transition-all duration-200 hover:shadow-md">
+              {inner}
+            </div>
+          )
+        })}
       </div>
 
       {/* Charts Grid */}
