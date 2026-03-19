@@ -25,7 +25,7 @@ export default function Dashboard() {
         backendService.getCategories(),
       ])
 
-      // Stats
+      
       const totalChallenges = profiles.reduce((sum, p) => sum + (p.total_challenges_completed || 0), 0)
       const avgStreak = profiles.length ? Math.round(profiles.reduce((sum, p) => sum + (p.current_streak || 0), 0) / profiles.length) : 0
       const avgTtfw = profiles.length ? Math.round(profiles.reduce((sum, p) => sum + (p.personal_best_ttfw_seconds || 0), 0) / profiles.length / 60) : 0
@@ -37,7 +37,7 @@ export default function Dashboard() {
         { name: 'Avg. Time to Win', value: `${avgTtfw}m`, change: '-2.1%', icon: Clock, color: 'text-orange-600', bg: 'bg-orange-100' },
       ])
 
-      // Activity Chart (Aggregate by date for last 7 days)
+      // Activity Chart
       const dailyStats: Record<string, { completed: number, activeUsers: Set<string>, rawDate: string }> = {}
       
       activity.forEach(a => {
@@ -62,7 +62,7 @@ export default function Dashboard() {
       
       setActivityData(last7DaysActivity)
 
-      // Category Popularity (Based on User Goals)
+      // Category Popularity 
       const categoryPopularity: Record<string, number> = {}
       profiles.forEach(p => {
         const catId = p.main_challenge_category_id

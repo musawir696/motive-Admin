@@ -75,7 +75,7 @@ export function DashboardLayout() {
                     ? 'bg-blue-50 text-blue-600 shadow-sm'
                     : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'
                 }`}
-                onClick={() => setSidebarOpen(false)} // close on mobile
+                onClick={() => setSidebarOpen(false)} 
               >
                 <Icon
                   className={`w-5 h-5 ${

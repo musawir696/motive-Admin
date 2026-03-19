@@ -23,7 +23,7 @@ export interface Challenge {
   categoryId: string
   title: string
   icon: string
-  minTime: number // in minutes
+  minTime: number 
 }
 
 export interface Quote {

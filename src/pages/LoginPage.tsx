@@ -31,7 +31,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
-      {/* Left Side: Visual/Branding (Hidden on mobile or smaller header) */}
+      {/*  Visual/Branding  */}
       <div className="hidden lg:flex lg:w-[60%] relative overflow-hidden bg-indigo-900">
         <img 
           src="/login-bg.png" 
@@ -64,7 +64,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Right Side: Login Form */}
+      {/*  Login Form */}
       <div className="flex-1 flex flex-col justify-center items-center p-6 sm:p-12 lg:p-20 bg-gray-50">
         <div className="w-full max-w-sm">
           {/* Mobile Logo */}
