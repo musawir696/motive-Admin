@@ -20,6 +20,8 @@ export const backendService = {
         ),
         user_challenges (
           status,
+          assigned_date,
+          created_at,
           challenges (
             title
           )
@@ -31,13 +33,20 @@ export const backendService = {
 
    
     const profiles = (data || []).map((p: any) => {
-      const ongoing = p.user_challenges?.find((uc: any) => uc.status === 'ongoing');
-      const challengeTitle = ongoing?.challenges?.title;
-      const categoryName = p.challenge_categories?.name;
+      // Find the latest challenge for the list view
+      const sorted = [...(p.user_challenges || [])].sort((a, b) => {
+        const dateA = new Date(a.created_at || a.assigned_date).getTime();
+        const dateB = new Date(b.created_at || b.assigned_date).getTime();
+        return dateB - dateA;
+      });
+
+      const latest = sorted[0];
+      const status = latest?.status || 'no active challenge';
+      const categoryName = (p.challenge_categories as any)?.name;
 
       return {
         ...p,
-        challenge_category: challengeTitle || categoryName || 'N/A'
+        challenge_category: status !== 'no active challenge' ? status : (categoryName || 'N/A')
       };
     });
 
@@ -55,6 +64,7 @@ export const backendService = {
         ),
         user_challenges (
           status,
+          assigned_date,
           created_at,
           challenges (
             title,
@@ -68,12 +78,25 @@ export const backendService = {
     if (error) throw error;
 
     
-    const ongoingChallenge = data.user_challenges?.find((uc: any) => uc.status === 'ongoing');
+    // Find the latest challenge 
+    const sortedChallenges = [...(data.user_challenges || [])].sort((a, b) => {
+      const dateA = new Date(a.created_at || a.assigned_date).getTime();
+      const dateB = new Date(b.created_at || b.assigned_date).getTime();
+      return dateB - dateA; // Latest first
+    });
+
+    const latestChallenge = sortedChallenges[0];
+    const status = latestChallenge?.status || 'no active challenge';
+    
+    // Handle nested challenges safely
+    const challengeData = latestChallenge?.challenges;
+    const challengeObj = Array.isArray(challengeData) ? challengeData[0] : challengeData;
+    const title = (challengeObj as any)?.title;
     
     return {
       ...data,
-      current_challenge_title: ongoingChallenge?.challenges?.title || 'No active challenge',
-      category_name: data.challenge_categories?.name || 'N/A',
+      current_challenge_title: title ? `${status}: ${title}` : status,
+      category_name: (data.challenge_categories as any)?.name || 'N/A',
       completed_count: data.total_challenges_completed || 0
     };
   },
@@ -85,7 +108,29 @@ export const backendService = {
       .order('display_order', { ascending: true });
     
     if (error) throw error;
-    return data || [];
+    return (data as any) || [];
+  },
+
+  async getAppSettings(): Promise<Record<string, string>> {
+    const { data, error } = await supabase
+      .from('app_settings')
+      .select('key, value');
+    
+    if (error) throw error;
+    
+    return (data || []).reduce((acc: any, curr: any) => {
+      acc[curr.key] = curr.value || '';
+      return acc;
+    }, {});
+  },
+
+  async updateAppSetting(key: string, value: string): Promise<void> {
+    const { error } = await supabase
+      .from('app_settings')
+      .update({ value, updated_at: new Date().toISOString() })
+      .eq('key', key);
+    
+    if (error) throw error;
   },
 
   async getChallenges(): Promise<any[]> {
@@ -107,7 +152,7 @@ export const backendService = {
       .order('name', { ascending: true });
     
     if (error) throw error;
-    return data || [];
+    return (data as any) || [];
   },
 
   async getFeedPosts(): Promise<FeedPost[]> {

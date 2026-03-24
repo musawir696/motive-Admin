@@ -1,23 +1,42 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Save } from 'lucide-react'
 import ReactQuill from 'react-quill'
 import 'react-quill/dist/quill.snow.css'
 import { toast } from 'react-toastify'
+import { backendService } from '../services/backendService'
 
 export default function SettingsPage() {
   const [privacyPolicy, setPrivacyPolicy] = useState('')
   const [termsAndConditions, setTermsAndConditions] = useState('')
   const [loading, setLoading] = useState(false)
 
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const settings = await backendService.getAppSettings()
+        if (settings.privacy_policy) setPrivacyPolicy(settings.privacy_policy)
+        if (settings.terms_conditions) setTermsAndConditions(settings.terms_conditions)
+      } catch (err) {
+        console.error('Failed to fetch settings:', err)
+      }
+    }
+    fetchSettings()
+  }, [])
+
   const handleSave = async () => {
     setLoading(true)
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    console.log('Saved Policies:', { privacyPolicy, termsAndConditions })
-    localStorage.setItem('privacyPolicy', privacyPolicy)
-    localStorage.setItem('termsAndConditions', termsAndConditions)
-    setLoading(false)
-    toast.success('Settings saved successfully!')
+    try {
+      await Promise.all([
+        backendService.updateAppSetting('privacy_policy', privacyPolicy),
+        backendService.updateAppSetting('terms_conditions', termsAndConditions)
+      ])
+      toast.success('Settings saved successfully!')
+    } catch (err: any) {
+      console.error('Failed to save settings:', err)
+      toast.error(err.message || 'Failed to save settings')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
