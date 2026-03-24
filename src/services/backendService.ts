@@ -111,6 +111,28 @@ export const backendService = {
     return (data as any) || [];
   },
 
+  async getAppSettings(): Promise<Record<string, string>> {
+    const { data, error } = await supabase
+      .from('app_settings')
+      .select('key, value');
+    
+    if (error) throw error;
+    
+    return (data || []).reduce((acc: any, curr: any) => {
+      acc[curr.key] = curr.value || '';
+      return acc;
+    }, {});
+  },
+
+  async updateAppSetting(key: string, value: string): Promise<void> {
+    const { error } = await supabase
+      .from('app_settings')
+      .update({ value, updated_at: new Date().toISOString() })
+      .eq('key', key);
+    
+    if (error) throw error;
+  },
+
   async getChallenges(): Promise<any[]> {
     const { data, error } = await supabase
       .from('challenges')
