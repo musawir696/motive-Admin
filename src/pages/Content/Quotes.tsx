@@ -121,10 +121,10 @@ export default function Quotes() {
               />
             </div>
 
-            <button
+           <button
               onClick={handleAdd}
               disabled={loading || !text.trim()}
-              className="w-full sm:w-auto bg-blue-600 text-white px-8 py-2 rounded-lg text-sm font-bold hover:bg-blue-700 disabled:bg-blue-300 shadow-lg shadow-blue-100 transition-all active:scale-95 h-10 flex items-center justify-center"
+              className="w-full sm:w-auto bg-blue-600 text-white px-8 py-2 rounded-lg text-sm font-bold hover:bg-blue-700 disabled:bg-blue-300 shadow-lg shadow-blue-100 transition-all active:scale-95 h-10 flex items-center justify-center whitespace-nowrap"
             >
               {loading ? 'Saving...' : 'Save Quote'}
             </button>
