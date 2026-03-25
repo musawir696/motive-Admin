@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Plus, X, Trophy, Clock } from 'lucide-react'
 import { backendService } from '../services/backendService'
 import { Badge } from '../types/database'
+import ConfirmModal from '../components/ConfirmModal'
 
 export default function BadgesPage() {
   const [badges, setBadges] = useState<Badge[]>([])
@@ -11,18 +12,29 @@ export default function BadgesPage() {
   const [newBadgeName, setNewBadgeName] = useState('')
   const [newBadgeImage, setNewBadgeImage] = useState('')
   const [newBadgeDescription, setNewBadgeDescription] = useState('')
+  const [categories, setCategories] = useState<{id: string, name: string}[]>([])
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null)
+
+  // Delete Confirmation
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [actionLoading, setActionLoading] = useState(false)
 
   const [conditionType, setConditionType] = useState<'challenges_count' | 'time'>('challenges_count')
   const [challengesCount, setChallengesCount] = useState(1)
   const [minTime, setMinTime] = useState(1)
   const [maxTime, setMaxTime] = useState(30)
 
-  const fetchBadges = async () => {
+  const fetchData = async () => {
     setLoading(true)
     setError(null)
     try {
-      const data = await backendService.getBadges()
-      setBadges(data)
+      const [badgesData, categoriesData] = await Promise.all([
+        backendService.getBadges(),
+        backendService.getCategories()
+      ])
+      setBadges(badgesData)
+      setCategories(categoriesData)
     } catch (err: any) {
       setError(err.message)
     } finally {
@@ -31,8 +43,31 @@ export default function BadgesPage() {
   }
 
   useEffect(() => {
-    fetchBadges()
+    fetchData()
   }, [])
+
+  const handleDeleteClick = (id: string) => {
+    setDeletingId(id)
+    setShowDeleteModal(true)
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!deletingId) return
+    setActionLoading(true)
+    try {
+      await backendService.archiveBadge(deletingId)
+      
+      // Update local state immediately
+      setBadges(prev => prev.filter(b => b.id !== deletingId))
+      
+      setShowDeleteModal(false)
+      setDeletingId(null)
+    } catch (err: any) {
+      alert('Failed to delete badge: ' + err.message)
+    } finally {
+      setActionLoading(false)
+    }
+  }
 
   const handleAddBadge = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -50,13 +85,15 @@ export default function BadgesPage() {
         image_url: newBadgeImage || undefined,
         criteria_type: criteria_type as any,
         criteria_value: conditionType === 'challenges_count' ? challengesCount : minTime,
-        is_active: true
+        is_active: true,
+        category_id: selectedCategoryId
       })
       
-      await fetchBadges()
+      await fetchData()
       setNewBadgeName('')
       setNewBadgeImage('')
       setNewBadgeDescription('')
+      setSelectedCategoryId(null)
       setIsModalOpen(false)
     } catch (err: any) {
       alert('Failed to create badge: ' + err.message)
@@ -64,6 +101,9 @@ export default function BadgesPage() {
       setLoading(false)
     }
   }
+
+  // Filter out inactive badges
+  const activeBadges = badges.filter(b => b.is_active !== false)
 
   return (
     <div className="space-y-6 px-4 sm:px-6 md:px-8 lg:px-10">
@@ -86,14 +126,14 @@ export default function BadgesPage() {
         <div className="py-20 text-center text-red-500">Error: {error}</div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6">
-          {badges.map((badge) => (
+          {activeBadges.map((badge) => (
             <div
               key={badge.id}
               className="group relative bg-white border border-gray-100 rounded-xl p-4 flex flex-col items-center gap-3 hover:shadow-md transition-shadow w-full"
             >
               <button
-                className="absolute top-2 right-2 p-1 text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
-                onClick={() => setBadges(prev => prev.filter(b => b.id !== badge.id))}
+                className="absolute top-2 right-2 p-1 text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all border-none bg-transparent shadow-none"
+                onClick={() => handleDeleteClick(badge.id)}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -111,18 +151,24 @@ export default function BadgesPage() {
                     {badge.description}
                   </p>
                 )}
-                <div className="flex items-center justify-center gap-1 mt-1 text-xs text-gray-500">
-                  {badge.criteria_type === 'streak' ? (
-                    <>
-                      <Trophy className="w-3 h-3 text-orange-400" />
-                      <span>{badge.criteria_value} Day Streak</span>
-                    </>
-                  ) : (
-                    <>
-                      <Clock className="w-3 h-3 text-blue-400" />
-                      <span>{badge.criteria_value} {badge.criteria_type === 'personal_best' ? 'Min' : 'Count'}</span>
-                    </>
-                  )}
+                <div className="flex flex-col items-center justify-center gap-1 mt-1">
+                  <div className="flex items-center gap-1 text-[10px] text-gray-500">
+                    {badge.criteria_type === 'streak' ? (
+                      <>
+                        <Trophy className="w-3 h-3 text-orange-400" />
+                        <span>{badge.criteria_value} Day Streak</span>
+                      </>
+                    ) : (
+                      <>
+                        <Clock className="w-3 h-3 text-blue-400" />
+                        <span>{badge.criteria_value} {badge.criteria_type === 'personal_best' ? 'Min' : 'Count'}</span>
+                      </>
+                    )}
+                  </div>
+                  {/* Category Display */}
+                  <span className="text-[9px] px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded-md font-medium max-w-full truncate">
+                    {(badge as any).challenge_categories?.name || 'All Categories'}
+                  </span>
                 </div>
               </div>
               <div className="mt-auto pt-2">
@@ -132,7 +178,7 @@ export default function BadgesPage() {
               </div>
             </div>
           ))}
-          {badges.length === 0 && <p className="col-span-full text-center text-gray-400 py-10 font-medium">No badges found in backend.</p>}
+          {activeBadges.length === 0 && <p className="col-span-full text-center text-gray-400 py-10 font-medium">No active badges found.</p>}
         </div>
       )}
 
@@ -144,7 +190,7 @@ export default function BadgesPage() {
               <h3 className="font-semibold text-gray-900 text-sm sm:text-base">Add New Badge</h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-400 hover:text-gray-600 border-none bg-transparent"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -169,11 +215,29 @@ export default function BadgesPage() {
                 <select
                   value={conditionType}
                   onChange={(e) => setConditionType(e.target.value as any)}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
+                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base bg-white"
                 >
                   <option value="challenges_count">Challenges Count</option>
                   <option value="time">Time Based</option>
                 </select>
+              </div>
+
+              {/* Category Selection */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Apply Badge To:</label>
+                <select
+                  value={selectedCategoryId || ''}
+                  onChange={(e) => setSelectedCategoryId(e.target.value || null)}
+                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base bg-white"
+                >
+                  <option value="">All Categories (General)</option>
+                  {categories.map(cat => (
+                    <option key={cat.id} value={cat.id}>{cat.name}</option>
+                  ))}
+                </select>
+                <p className="text-[10px] text-gray-400 mt-1 italic">
+                  Select "All Categories" if this badge is for general progress.
+                </p>
               </div>
 
               {/* Conditional Inputs */}
@@ -237,14 +301,14 @@ export default function BadgesPage() {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm sm:text-base font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm sm:text-base font-medium text-gray-700 hover:bg-gray-50 transition-colors bg-transparent shadow-none"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm sm:text-base font-medium hover:bg-blue-700 transition-colors shadow-sm disabled:bg-blue-300"
+                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm sm:text-base font-medium hover:bg-blue-700 transition-colors shadow-sm disabled:bg-blue-300 border-none"
                 >
                   {loading ? 'Creating...' : 'Create Badge'}
                 </button>
@@ -253,6 +317,16 @@ export default function BadgesPage() {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleConfirmDelete}
+        loading={actionLoading}
+        title="Delete Badge"
+        message="Are you sure you want to delete this badge? It will be marked as inactive and users will no longer see it."
+        confirmText="Delete"
+      />
     </div>
   )
 }

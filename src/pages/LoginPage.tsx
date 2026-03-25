@@ -41,14 +41,12 @@ export default function LoginPage() {
         <div className="absolute inset-0 bg-gradient-to-tr from-indigo-900/90 via-indigo-900/40 to-transparent" />
         
         <div className="relative z-10 flex flex-col justify-between p-12 w-full h-full">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center border border-white/30">
-              <Lock className="w-5 h-5 text-white" />
+            <div className="w-36 h-36 flex items-center justify-center overflow-hidden">
+              <img src="/logo.png" alt="Motive Logo" className="w-full h-full object-contain" />
             </div>
-            <span className="text-white font-bold text-xl tracking-tight uppercase">Motive Admin</span>
-          </div>
+          
 
-          <div className="max-w-md">
+          <div className="max-w-md mt-10">
             <h2 className="text-5xl font-black text-white leading-tight mb-6">
               Empowering <br />
               <span className="text-indigo-400">Human Potential</span>
@@ -69,8 +67,8 @@ export default function LoginPage() {
         <div className="w-full max-w-sm">
           {/* Mobile Logo */}
           <div className="lg:hidden flex flex-col items-center mb-10">
-            <div className="w-16 h-16 bg-indigo-600 rounded-2xl flex items-center justify-center shadow-xl shadow-indigo-100 mb-4 transform rotate-3">
-              <Lock className="w-8 h-8 text-white" />
+            <div className="w-24 h-24 flex items-center justify-center mb-4 overflow-hidden">
+              <img src="/logo.png" alt="Motive Logo" className="w-full h-full object-contain" />
             </div>
             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Motive Admin</h1>
           </div>

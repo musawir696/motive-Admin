@@ -19,6 +19,8 @@ export interface Profile {
   updated_at: string;
   device_id?: string;
   challenge_category?: string; // Virtual field for UI
+  is_admin: boolean;
+  is_active: boolean;
 }
 
 export interface ChallengeCategory {
@@ -60,6 +62,7 @@ export interface Badge {
   criteria_type: 'first_challenge' | 'streak' | 'total_challenges' | 'challenges_per_week' | 'challenges_per_month' | 'personal_best';
   criteria_value: number;
   is_active: boolean;
+  category_id?: string | null;
   created_at: string;
   updated_at: string;
 }

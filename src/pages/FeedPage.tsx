@@ -2,11 +2,17 @@ import { useState, useEffect } from 'react'
 import { ThumbsUp, Medal, Clock, Trash2, ShieldAlert} from 'lucide-react'
 import { backendService } from '../services/backendService'
 import { FeedPost } from '../types/database'
+import ConfirmModal from '../components/ConfirmModal'
 
 export default function FeedPage() {
   const [posts, setPosts] = useState<FeedPost[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  // Delete Confirmation
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [actionLoading, setActionLoading] = useState(false)
 
   const fetchPosts = async () => {
     setLoading(true)
@@ -24,6 +30,26 @@ export default function FeedPage() {
   useEffect(() => {
     fetchPosts()
   }, [])
+
+  const handleDeleteClick = (id: string) => {
+    setDeletingId(id)
+    setShowDeleteModal(true)
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!deletingId) return
+    setActionLoading(true)
+    try {
+      await backendService.removeFeedPost(deletingId)
+      await fetchPosts()
+      setShowDeleteModal(false)
+      setDeletingId(null)
+    } catch (err: any) {
+      alert('Failed to remove post: ' + err.message)
+    } finally {
+      setActionLoading(false)
+    }
+  }
 
   return (
     <div className="space-y-6 px-4 sm:px-6 md:px-8 lg:px-10">
@@ -43,7 +69,7 @@ export default function FeedPage() {
         <div className="py-20 text-center text-red-500">Error: {error}</div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-          {posts.map((post) => (
+          {posts.filter(post => post.is_active !== false).map((post) => (
             <div key={post.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all group w-full">
               <div className="p-4 sm:p-5">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4 sm:gap-0">
@@ -100,6 +126,7 @@ export default function FeedPage() {
 
               <div className="bg-gray-50 px-4 sm:px-5 py-3 border-t border-gray-100 flex justify-end">
                 <button
+                  onClick={() => handleDeleteClick(post.id)}
                   className="text-red-600 hover:text-red-700 text-sm sm:text-base font-medium flex items-center gap-2 hover:bg-red-50 px-3 py-1.5 rounded-lg transition-colors"
                 >
                   <Trash2 className="w-4 h-4 sm:w-5 sm:h-5" /> Remove Post
@@ -107,9 +134,19 @@ export default function FeedPage() {
               </div>
             </div>
           ))}
-          {posts.length === 0 && <p className="col-span-full text-center text-gray-400 py-10">No feed posts found in backend.</p>}
+          {posts.length === 0 && <p className="col-span-full text-center text-gray-400 py-10 font-medium">No posts found in backend.</p>}
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleConfirmDelete}
+        loading={actionLoading}
+        title="Remove Post"
+        message="Are you sure you want to remove this post? It will be permanently removed from the community feed."
+        confirmText="Remove"
+      />
     </div>
   )
 }

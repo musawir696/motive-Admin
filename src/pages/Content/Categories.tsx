@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Plus, Trash2, AlertCircle } from 'lucide-react'
 import { backendService } from '../../services/backendService'
 import { ChallengeCategory } from '../../types/database'
+import ConfirmModal from '../../components/ConfirmModal'
 
 export default function Categories() {
   const [categories, setCategories] = useState<ChallengeCategory[]>([])
@@ -11,6 +12,11 @@ export default function Categories() {
   // Add Form
   const [showForm, setShowForm] = useState(false)
   const [newCat, setNewCat] = useState('')
+
+  // Delete Confirmation
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [actionLoading, setActionLoading] = useState(false)
 
   const fetchCategories = async () => {
     setLoading(true)
@@ -50,6 +56,29 @@ export default function Categories() {
       setLoading(false)
     }
   }
+
+  const handleDeleteClick = (id: string) => {
+    setDeletingId(id)
+    setShowDeleteModal(true)
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!deletingId) return
+    setActionLoading(true)
+    try {
+      await backendService.archiveCategory(deletingId)
+      setCategories(prev => prev.filter(c => c.id !== deletingId))
+      setShowDeleteModal(false)
+      setDeletingId(null)
+    } catch (err: any) {
+      alert('Failed to delete category: ' + err.message)
+    } finally {
+      setActionLoading(false)
+    }
+  }
+
+  // Filter out inactive categories
+  const activeCategories = categories.filter(c => c.is_active !== false)
 
   return (
     <div className="space-y-6">
@@ -98,7 +127,7 @@ export default function Categories() {
         )}
 
       {/* LIST */}
-      {loading ? (
+      {loading && categories.length === 0 ? (
         <div className="py-20 text-center">
           <div className="w-10 h-10 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-500 font-medium text-sm sm:text-base">Loading categories...</p>
@@ -114,7 +143,7 @@ export default function Categories() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-          {categories.map((cat) => (
+          {activeCategories.map((cat) => (
             <div key={cat.id} className="flex justify-between items-center p-4 border border-gray-100 rounded-xl bg-gray-50 hover:bg-white hover:shadow-sm transition-all group">
               <span
                 className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border truncate`}
@@ -122,18 +151,31 @@ export default function Categories() {
               >
                 {cat.name}
               </span>
-              <button className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all opacity-0 group-hover:opacity-100 active:scale-95">
+              <button 
+                onClick={() => handleDeleteClick(cat.id)}
+                className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all opacity-0 group-hover:opacity-100 active:scale-95"
+              >
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>
           ))}
-          {categories.length === 0 && (
+          {activeCategories.length === 0 && (
             <div className="col-span-full text-center py-20 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
               <p className="text-gray-400 font-medium text-sm sm:text-base">No categories found.</p>
             </div>
           )}
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleConfirmDelete}
+        loading={actionLoading}
+        title="Delete Category"
+        message="Are you sure you want to delete this category? Challenges using this category will remain, but the category itself will be archived."
+        confirmText="Delete"
+      />
     </div>
   )
 }

@@ -14,7 +14,7 @@ export const backendService = {
     const { data, error } = await supabase
       .from('profiles')
       .select(`
-        id, name, email, avatar_url, updated_at, current_streak, is_admin, main_challenge_category_id, total_challenges_completed, personal_best_ttfw_seconds,
+        id, name, email, avatar_url, updated_at, current_streak, is_admin, main_challenge_category_id, total_challenges_completed, personal_best_ttfw_seconds, is_active,
         challenge_categories!main_challenge_category_id (
           name
         ),
@@ -27,6 +27,7 @@ export const backendService = {
           )
         )
       `)
+      .eq('is_active', true)
       .order('created_at', { ascending: false });
     
     if (error) throw error;
@@ -127,8 +128,11 @@ export const backendService = {
   async updateAppSetting(key: string, value: string): Promise<void> {
     const { error } = await supabase
       .from('app_settings')
-      .update({ value, updated_at: new Date().toISOString() })
-      .eq('key', key);
+      .upsert({ 
+        key, 
+        value, 
+        updated_at: new Date().toISOString() 
+      }, { onConflict: 'key' });
     
     if (error) throw error;
   },
@@ -148,7 +152,12 @@ export const backendService = {
   async getBadges(): Promise<Badge[]> {
     const { data, error } = await supabase
       .from('badges')
-      .select('id, name, slug, description, icon, image_url, criteria_type, criteria_value, is_active')
+      .select(`
+        *,
+        challenge_categories (
+          name
+        )
+      `)
       .order('name', { ascending: true });
     
     if (error) throw error;
@@ -159,7 +168,7 @@ export const backendService = {
     const { data, error } = await supabase
       .from('feed_posts')
       .select(`
-        id, user_id, post_type, challenge_title, ttfw_seconds, likes_count, comments_count, badge_id, created_at,
+        id, user_id, post_type, challenge_title, ttfw_seconds, likes_count, comments_count, badge_id, is_active, created_at,
         profiles (
           name,
           avatar_url
@@ -211,10 +220,89 @@ export const backendService = {
     const { data, error } = await supabase
       .from('challenges')
       .insert([challenge])
-      .select()
-      .single();
+      .select();
+    
     if (error) throw error;
-    return data;
+    if (!data || data.length === 0) throw new Error('Failed to create challenge: No data returned. Please check RLS policies.');
+    return data[0];
+  },
+
+  async updateChallenge(id: string, updates: Partial<Challenge>): Promise<Challenge> {
+    const { data, error } = await supabase
+      .from('challenges')
+      .update(updates)
+      .eq('id', id)
+      .select();
+    
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error('Failed to update challenge: Challenge not found or policy restriction.');
+    return data[0];
+  },
+
+  async archiveChallenge(id: string): Promise<void> {
+    const { data, error } = await supabase
+      .from('challenges')
+      .update({ is_active: false })
+      .eq('id', id)
+      .select();
+    
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error('Challenge not found or already archived.');
+  },
+
+  async archiveBadge(id: string): Promise<void> {
+    const { data, error } = await supabase
+      .from('badges')
+      .update({ is_active: false })
+      .eq('id', id)
+      .select();
+    
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error('Badge not found or already archived.');
+  },
+
+  async removeFeedPost(id: string): Promise<void> {
+    const { data, error } = await supabase
+      .from('feed_posts')
+      .update({ is_active: false })
+      .eq('id', id)
+      .select();
+    
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error('Post not found or already removed.');
+  },
+
+  async suspendUser(id: string): Promise<void> {
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({ is_active: false })
+      .eq('id', id)
+      .select();
+    
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error('User not found or already suspended.');
+  },
+
+  async archiveCategory(id: string): Promise<void> {
+    const { data, error } = await supabase
+      .from('challenge_categories')
+      .update({ is_active: false })
+      .eq('id', id)
+      .select();
+    
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error('Category not found or already archived.');
+  },
+
+  async archiveQuote(id: string): Promise<void> {
+    const { data, error } = await supabase
+      .from('motivational_quotes')
+      .update({ is_active: false })
+      .eq('id', id)
+      .select();
+    
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error('Quote not found or already archived.');
   },
 
   async createQuote(quote: any): Promise<any> {

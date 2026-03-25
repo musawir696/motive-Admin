@@ -4,6 +4,7 @@ import { Menu, Transition } from '@headlessui/react'
 import { useNavigate } from 'react-router-dom'
 import { backendService } from '../services/backendService'
 import { Profile } from '../types/database'
+import ConfirmModal from '../components/ConfirmModal'
 
 export default function UsersPage() {
   const [users, setUsers] = useState<Profile[]>([])
@@ -12,6 +13,12 @@ export default function UsersPage() {
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('All')
   const navigate = useNavigate()
+
+  // Delete/Suspend Confirmation
+  const [showConfirmModal, setShowConfirmModal] = useState(false)
+  const [targetingId, setTargetingId] = useState<string | null>(null)
+  const [actionLoading, setActionLoading] = useState(false)
+  const [actionType, setActionType] = useState<'suspend' | 'delete'>('suspend')
 
   const fetchUsers = async () => {
     setLoading(true)
@@ -30,6 +37,27 @@ export default function UsersPage() {
   useEffect(() => {
     fetchUsers()
   }, [])
+
+  const handleActionClick = (id: string, type: 'suspend' | 'delete') => {
+    setTargetingId(id)
+    setActionType(type)
+    setShowConfirmModal(true)
+  }
+
+  const handleConfirmAction = async () => {
+    if (!targetingId) return
+    setActionLoading(true)
+    try {
+      await backendService.suspendUser(targetingId)
+      await fetchUsers()
+      setShowConfirmModal(false)
+      setTargetingId(null)
+    } catch (err: any) {
+      alert(`Failed to ${actionType} user: ` + err.message)
+    } finally {
+      setActionLoading(false)
+    }
+  }
 
   const filteredUsers = users.filter(user => {
     if (user.is_admin) return false
@@ -176,6 +204,7 @@ export default function UsersPage() {
                               <Menu.Item>
                                 {({ active }) => (
                                   <button
+                                    onClick={() => handleActionClick(user.id, 'suspend')}
                                     className={`${
                                       active
                                         ? 'bg-orange-50 text-orange-600'
@@ -190,6 +219,7 @@ export default function UsersPage() {
                               <Menu.Item>
                                 {({ active }) => (
                                   <button
+                                    onClick={() => handleActionClick(user.id, 'delete')}
                                     className={`${
                                       active ? 'bg-red-50 text-red-600' : 'text-gray-900'
                                     } group flex w-full items-center rounded-md px-2 py-2 text-sm transition-colors`}
@@ -217,6 +247,16 @@ export default function UsersPage() {
           </table>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={showConfirmModal}
+        onClose={() => setShowConfirmModal(false)}
+        onConfirm={handleConfirmAction}
+        loading={actionLoading}
+        title={actionType === 'suspend' ? 'Suspend User' : 'Delete User'}
+        message={`Are you sure you want to ${actionType} this user? This will deactivate their account and prevent them from accessing the app.`}
+        confirmText={actionType === 'suspend' ? 'Suspend' : 'Delete'}
+      />
     </div>
   )
 }
