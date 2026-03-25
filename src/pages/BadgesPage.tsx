@@ -12,6 +12,8 @@ export default function BadgesPage() {
   const [newBadgeName, setNewBadgeName] = useState('')
   const [newBadgeImage, setNewBadgeImage] = useState('')
   const [newBadgeDescription, setNewBadgeDescription] = useState('')
+  const [categories, setCategories] = useState<{id: string, name: string}[]>([])
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null)
 
   // Delete Confirmation
   const [showDeleteModal, setShowDeleteModal] = useState(false)
@@ -27,8 +29,12 @@ export default function BadgesPage() {
     setLoading(true)
     setError(null)
     try {
-      const data = await backendService.getBadges()
-      setBadges(data)
+      const [badgesData, categoriesData] = await Promise.all([
+        backendService.getBadges(),
+        backendService.getCategories()
+      ])
+      setBadges(badgesData)
+      setCategories(categoriesData)
     } catch (err: any) {
       setError(err.message)
     } finally {
@@ -79,13 +85,15 @@ export default function BadgesPage() {
         image_url: newBadgeImage || undefined,
         criteria_type: criteria_type as any,
         criteria_value: conditionType === 'challenges_count' ? challengesCount : minTime,
-        is_active: true
+        is_active: true,
+        category_id: selectedCategoryId
       })
       
       await fetchData()
       setNewBadgeName('')
       setNewBadgeImage('')
       setNewBadgeDescription('')
+      setSelectedCategoryId(null)
       setIsModalOpen(false)
     } catch (err: any) {
       alert('Failed to create badge: ' + err.message)
@@ -143,18 +151,24 @@ export default function BadgesPage() {
                     {badge.description}
                   </p>
                 )}
-                <div className="flex items-center justify-center gap-1 mt-1 text-xs text-gray-500">
-                  {badge.criteria_type === 'streak' ? (
-                    <>
-                      <Trophy className="w-3 h-3 text-orange-400" />
-                      <span>{badge.criteria_value} Day Streak</span>
-                    </>
-                  ) : (
-                    <>
-                      <Clock className="w-3 h-3 text-blue-400" />
-                      <span>{badge.criteria_value} {badge.criteria_type === 'personal_best' ? 'Min' : 'Count'}</span>
-                    </>
-                  )}
+                <div className="flex flex-col items-center justify-center gap-1 mt-1">
+                  <div className="flex items-center gap-1 text-[10px] text-gray-500">
+                    {badge.criteria_type === 'streak' ? (
+                      <>
+                        <Trophy className="w-3 h-3 text-orange-400" />
+                        <span>{badge.criteria_value} Day Streak</span>
+                      </>
+                    ) : (
+                      <>
+                        <Clock className="w-3 h-3 text-blue-400" />
+                        <span>{badge.criteria_value} {badge.criteria_type === 'personal_best' ? 'Min' : 'Count'}</span>
+                      </>
+                    )}
+                  </div>
+                  {/* Category Display */}
+                  <span className="text-[9px] px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded-md font-medium max-w-full truncate">
+                    {(badge as any).challenge_categories?.name || 'All Categories'}
+                  </span>
                 </div>
               </div>
               <div className="mt-auto pt-2">
@@ -201,11 +215,29 @@ export default function BadgesPage() {
                 <select
                   value={conditionType}
                   onChange={(e) => setConditionType(e.target.value as any)}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
+                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base bg-white"
                 >
                   <option value="challenges_count">Challenges Count</option>
                   <option value="time">Time Based</option>
                 </select>
+              </div>
+
+              {/* Category Selection */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Apply Badge To:</label>
+                <select
+                  value={selectedCategoryId || ''}
+                  onChange={(e) => setSelectedCategoryId(e.target.value || null)}
+                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base bg-white"
+                >
+                  <option value="">All Categories (General)</option>
+                  {categories.map(cat => (
+                    <option key={cat.id} value={cat.id}>{cat.name}</option>
+                  ))}
+                </select>
+                <p className="text-[10px] text-gray-400 mt-1 italic">
+                  Select "All Categories" if this badge is for general progress.
+                </p>
               </div>
 
               {/* Conditional Inputs */}

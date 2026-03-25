@@ -62,6 +62,7 @@ export interface Badge {
   criteria_type: 'first_challenge' | 'streak' | 'total_challenges' | 'challenges_per_week' | 'challenges_per_month' | 'personal_best';
   criteria_value: number;
   is_active: boolean;
+  category_id?: string | null;
   created_at: string;
   updated_at: string;
 }
