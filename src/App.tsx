@@ -87,10 +87,12 @@ function App() {
   if (isInitializing) {
     return (
       <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
-        <div className="relative">
-          <div className="w-16 h-16 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin"></div>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-2 h-2 bg-indigo-600 rounded-full animate-ping"></div>
+        <div className="relative mb-8">
+          <div className="w-24 h-24 flex items-center justify-center overflow-hidden">
+            <img src="/logo.png" alt="Motive Logo" className="w-full h-full object-contain transition-transform hover:scale-110 duration-500" />
+          </div>
+          <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-lg border border-indigo-50">
+            <div className="w-4 h-4 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
           </div>
         </div>
         <h2 className="mt-8 text-xl font-bold text-gray-900">Motive Admin Panel</h2>

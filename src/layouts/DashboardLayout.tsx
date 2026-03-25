@@ -47,11 +47,16 @@ export function DashboardLayout() {
       >
         {/* Logo */}
         <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              MOTIV.
-            </h1>
-            <p className="text-xs text-gray-400 mt-1 uppercase tracking-wider">Admin Panel</p>
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 flex items-center justify-center overflow-hidden">
+               <img src="/logo.png" alt="Motive Logo" className="w-full h-full object-contain" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                MOTIV.
+              </h1>
+              <p className="text-[10px] text-gray-400 mt-0.5 uppercase tracking-wider font-bold">Admin Panel</p>
+            </div>
           </div>
           <button
             className="md:hidden text-gray-500 hover:text-gray-700"
