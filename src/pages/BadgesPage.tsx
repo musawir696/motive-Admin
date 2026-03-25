@@ -85,6 +85,8 @@ export default function BadgesPage() {
         image_url: newBadgeImage || undefined,
         criteria_type: criteria_type as any,
         criteria_value: conditionType === 'challenges_count' ? challengesCount : minTime,
+        min_time: conditionType === 'time' ? minTime : null,
+        max_time: conditionType === 'time' ? maxTime : null,
         is_active: true,
         category_id: selectedCategoryId
       })
@@ -158,10 +160,15 @@ export default function BadgesPage() {
                         <Trophy className="w-3 h-3 text-orange-400" />
                         <span>{badge.criteria_value} Day Streak</span>
                       </>
+                    ) : badge.criteria_type === 'personal_best' && badge.min_time !== undefined && badge.max_time !== undefined ? (
+                      <>
+                        <Clock className="w-3 h-3 text-blue-400" />
+                        <span>{badge.min_time}-{badge.max_time} Min</span>
+                      </>
                     ) : (
                       <>
                         <Clock className="w-3 h-3 text-blue-400" />
-                        <span>{badge.criteria_value} {badge.criteria_type === 'personal_best' ? 'Min' : 'Count'}</span>
+                        <span>{badge.criteria_value} Count</span>
                       </>
                     )}
                   </div>

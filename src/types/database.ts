@@ -63,6 +63,8 @@ export interface Badge {
   criteria_value: number;
   is_active: boolean;
   category_id?: string | null;
+  min_time?: number | null;
+  max_time?: number | null;
   created_at: string;
   updated_at: string;
 }
