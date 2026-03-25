@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Plus, X, Trophy, Clock } from 'lucide-react'
 import { backendService } from '../services/backendService'
 import { Badge } from '../types/database'
+import ConfirmModal from '../components/ConfirmModal'
 
 export default function BadgesPage() {
   const [badges, setBadges] = useState<Badge[]>([])
@@ -12,12 +13,17 @@ export default function BadgesPage() {
   const [newBadgeImage, setNewBadgeImage] = useState('')
   const [newBadgeDescription, setNewBadgeDescription] = useState('')
 
+  // Delete Confirmation
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [actionLoading, setActionLoading] = useState(false)
+
   const [conditionType, setConditionType] = useState<'challenges_count' | 'time'>('challenges_count')
   const [challengesCount, setChallengesCount] = useState(1)
   const [minTime, setMinTime] = useState(1)
   const [maxTime, setMaxTime] = useState(30)
 
-  const fetchBadges = async () => {
+  const fetchData = async () => {
     setLoading(true)
     setError(null)
     try {
@@ -31,8 +37,31 @@ export default function BadgesPage() {
   }
 
   useEffect(() => {
-    fetchBadges()
+    fetchData()
   }, [])
+
+  const handleDeleteClick = (id: string) => {
+    setDeletingId(id)
+    setShowDeleteModal(true)
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!deletingId) return
+    setActionLoading(true)
+    try {
+      await backendService.archiveBadge(deletingId)
+      
+      // Update local state immediately
+      setBadges(prev => prev.filter(b => b.id !== deletingId))
+      
+      setShowDeleteModal(false)
+      setDeletingId(null)
+    } catch (err: any) {
+      alert('Failed to delete badge: ' + err.message)
+    } finally {
+      setActionLoading(false)
+    }
+  }
 
   const handleAddBadge = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -53,7 +82,7 @@ export default function BadgesPage() {
         is_active: true
       })
       
-      await fetchBadges()
+      await fetchData()
       setNewBadgeName('')
       setNewBadgeImage('')
       setNewBadgeDescription('')
@@ -64,6 +93,9 @@ export default function BadgesPage() {
       setLoading(false)
     }
   }
+
+  // Filter out inactive badges
+  const activeBadges = badges.filter(b => b.is_active !== false)
 
   return (
     <div className="space-y-6 px-4 sm:px-6 md:px-8 lg:px-10">
@@ -86,14 +118,14 @@ export default function BadgesPage() {
         <div className="py-20 text-center text-red-500">Error: {error}</div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6">
-          {badges.map((badge) => (
+          {activeBadges.map((badge) => (
             <div
               key={badge.id}
               className="group relative bg-white border border-gray-100 rounded-xl p-4 flex flex-col items-center gap-3 hover:shadow-md transition-shadow w-full"
             >
               <button
-                className="absolute top-2 right-2 p-1 text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
-                onClick={() => setBadges(prev => prev.filter(b => b.id !== badge.id))}
+                className="absolute top-2 right-2 p-1 text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all border-none bg-transparent shadow-none"
+                onClick={() => handleDeleteClick(badge.id)}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -132,7 +164,7 @@ export default function BadgesPage() {
               </div>
             </div>
           ))}
-          {badges.length === 0 && <p className="col-span-full text-center text-gray-400 py-10 font-medium">No badges found in backend.</p>}
+          {activeBadges.length === 0 && <p className="col-span-full text-center text-gray-400 py-10 font-medium">No active badges found.</p>}
         </div>
       )}
 
@@ -144,7 +176,7 @@ export default function BadgesPage() {
               <h3 className="font-semibold text-gray-900 text-sm sm:text-base">Add New Badge</h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-400 hover:text-gray-600 border-none bg-transparent"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -237,14 +269,14 @@ export default function BadgesPage() {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm sm:text-base font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm sm:text-base font-medium text-gray-700 hover:bg-gray-50 transition-colors bg-transparent shadow-none"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm sm:text-base font-medium hover:bg-blue-700 transition-colors shadow-sm disabled:bg-blue-300"
+                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm sm:text-base font-medium hover:bg-blue-700 transition-colors shadow-sm disabled:bg-blue-300 border-none"
                 >
                   {loading ? 'Creating...' : 'Create Badge'}
                 </button>
@@ -253,6 +285,16 @@ export default function BadgesPage() {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleConfirmDelete}
+        loading={actionLoading}
+        title="Delete Badge"
+        message="Are you sure you want to delete this badge? It will be marked as inactive and users will no longer see it."
+        confirmText="Delete"
+      />
     </div>
   )
 }

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { backendService } from '../../services/backendService'
 import { ChallengeCategory } from '../../types/database'
+import ConfirmModal from '../../components/ConfirmModal'
 
 export default function Challenges() {
   const [challenges, setChallenges] = useState<any[]>([])
@@ -16,6 +17,11 @@ export default function Challenges() {
   const [description, setDescription] = useState('')
   const [newIcon, setNewIcon] = useState('check_circle')
   const [catId, setCatId] = useState('')
+
+  // Delete Confirmation
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [actionLoading, setActionLoading] = useState(false)
 
   const fetchData = async () => {
     setLoading(true)
@@ -54,6 +60,30 @@ export default function Challenges() {
     setTitle('')
     setDescription('')
     setNewIcon('check_circle')
+    setActionLoading(false)
+  }
+
+  const handleDeleteClick = (id: string) => {
+    setDeletingId(id)
+    setShowDeleteModal(true)
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!deletingId) return
+    setActionLoading(true)
+    try {
+      await backendService.archiveChallenge(deletingId)
+      
+      // Update local state immediately 
+      setChallenges(prev => prev.filter(c => c.id !== deletingId))
+      
+      setShowDeleteModal(false)
+      setDeletingId(null)
+    } catch (err: any) {
+      alert('Failed to delete challenge: ' + err.message)
+    } finally {
+      setActionLoading(false)
+    }
   }
 
   const handleSave = async () => {
@@ -84,6 +114,9 @@ export default function Challenges() {
       setLoading(false)
     }
   }
+
+  // Filter out inactive challenges for management view
+  const activeChallenges = challenges.filter(c => c.is_active !== false)
 
   return (
     <div className="space-y-6">
@@ -180,7 +213,7 @@ export default function Challenges() {
             <p className="text-gray-500 font-medium">Loading challenges...</p>
           </div>
         ) : (
-          challenges.map((challenge) => {
+          activeChallenges.map((challenge) => {
             const cat = categories.find(c => c.id === challenge.category_id)
             return (
                <div
@@ -197,11 +230,6 @@ export default function Challenges() {
                       >
                         {cat?.name || 'Unknown'}
                       </span>
-                      {!challenge.is_active && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700 uppercase tracking-wider border border-red-200">
-                          Inactive
-                        </span>
-                      )}
                     </div>
                     {/* DESCRIPTION */}
                     {challenge.description && (
@@ -211,12 +239,15 @@ export default function Challenges() {
                 </div>
 
                 <div className="flex items-center justify-end gap-2 shrink-0 border-t sm:border-0 pt-3 sm:pt-0 border-gray-50">
-                  <button className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all md:opacity-0 md:group-hover:opacity-100 active:scale-90 opacity-0 pointer-events-none">
+                  <button 
+                    onClick={() => handleDeleteClick(challenge.id)}
+                    className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all md:opacity-0 md:group-hover:opacity-100 active:scale-90 shadow-none border-none bg-transparent"
+                  >
                     <Trash2 className="w-4 h-4" />
                   </button>
                   <button 
                     onClick={() => handleEditClick(challenge)}
-                    className="text-xs font-bold text-blue-600 bg-blue-50/50 sm:bg-transparent hover:bg-blue-50 px-4 py-2 sm:px-3 sm:py-1.5 rounded-lg transition-colors active:scale-95 border border-blue-100 sm:border-transparent sm:hover:border-blue-100"
+                    className="text-xs font-bold text-blue-600 bg-blue-50/50 sm:bg-transparent hover:bg-blue-50 px-4 py-2 sm:px-3 sm:py-1.5 rounded-lg transition-colors active:scale-95 border border-blue-100 sm:border-transparent sm:hover:border-blue-100 shadow-none"
                   >
                     Edit
                   </button>
@@ -226,7 +257,7 @@ export default function Challenges() {
           })
         )}
 
-        {challenges.length === 0 && !loading && (
+        {activeChallenges.length === 0 && !loading && (
           <div className="text-center py-20 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
             <p className="text-gray-400 font-medium">No challenges found</p>
             <button onClick={() => setShowForm(true)} className="mt-2 text-blue-600 font-semibold text-sm hover:underline">
@@ -235,6 +266,16 @@ export default function Challenges() {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleConfirmDelete}
+        loading={actionLoading}
+        title="Delete Challenge"
+        message="Are you sure you want to delete this challenge? This action will remove it from the system."
+        confirmText="Delete"
+      />
     </div>
   )
 }

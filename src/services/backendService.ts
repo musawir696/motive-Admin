@@ -159,7 +159,7 @@ export const backendService = {
     const { data, error } = await supabase
       .from('feed_posts')
       .select(`
-        id, user_id, post_type, challenge_title, ttfw_seconds, likes_count, comments_count, badge_id, created_at,
+        id, user_id, post_type, challenge_title, ttfw_seconds, likes_count, comments_count, badge_id, is_active, created_at,
         profiles (
           name,
           avatar_url
@@ -228,6 +228,67 @@ export const backendService = {
     if (error) throw error;
     if (!data || data.length === 0) throw new Error('Failed to update challenge: Challenge not found or policy restriction.');
     return data[0];
+  },
+
+  async archiveChallenge(id: string): Promise<void> {
+    const { data, error } = await supabase
+      .from('challenges')
+      .update({ is_active: false })
+      .eq('id', id)
+      .select();
+    
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error('Challenge not found or already archived.');
+  },
+
+  async archiveBadge(id: string): Promise<void> {
+    const { data, error } = await supabase
+      .from('badges')
+      .update({ is_active: false })
+      .eq('id', id)
+      .select();
+    
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error('Badge not found or already archived.');
+  },
+
+  async removeFeedPost(id: string): Promise<void> {
+    const { data, error } = await supabase
+      .from('feed_posts')
+      .update({ is_active: false })
+      .eq('id', id)
+      .select();
+    
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error('Post not found or already removed.');
+  },
+
+  async suspendUser(_id: string): Promise<void> {
+    // Note: 'is_active' column is missing from 'profiles' table. 
+    // Suspension functionality is currently disabled until the schema is updated.
+    throw new Error('Suspension functionality is currently unavailable (missing database column).');
+  },
+
+  async archiveCategory(id: string): Promise<void> {
+    const { data, error } = await supabase
+      .from('challenge_categories')
+      .update({ is_active: false })
+      .eq('id', id)
+      .select();
+    
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error('Category not found or already archived.');
+  },
+
+  async archiveQuote(id: string): Promise<void> {
+    const { data, error } = await supabase
+      .from('motivational_quotes')
+      .update({ is_active: false })
+      .eq('id', id)
+      .select();
+    
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error('Quote not found or already archived.');
   },
 
   async createQuote(quote: any): Promise<any> {

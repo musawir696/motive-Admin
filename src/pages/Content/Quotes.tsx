@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
-import { Plus, Trash2, RefreshCw } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { backendService } from '../../services/backendService'
+import ConfirmModal from '../../components/ConfirmModal'
 
 export default function Quotes() {
   const [quotes, setQuotes] = useState<any[]>([])
@@ -11,6 +12,11 @@ export default function Quotes() {
   const [showForm, setShowForm] = useState(false)
   const [text, setText] = useState('')
   const [author, setAuthor] = useState('')
+
+  // Delete Confirmation
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [actionLoading, setActionLoading] = useState(false)
 
   const fetchQuotes = async () => {
     setLoading(true)
@@ -48,6 +54,29 @@ export default function Quotes() {
       setLoading(false)
     }
   }
+
+  const handleDeleteClick = (id: string) => {
+    setDeletingId(id)
+    setShowDeleteModal(true)
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!deletingId) return
+    setActionLoading(true)
+    try {
+      await backendService.archiveQuote(deletingId)
+      setQuotes(prev => prev.filter(q => q.id !== deletingId))
+      setShowDeleteModal(false)
+      setDeletingId(null)
+    } catch (err: any) {
+      alert('Failed to delete quote: ' + err.message)
+    } finally {
+      setActionLoading(false)
+    }
+  }
+
+  // Filter out inactive quotes
+  const activeQuotes = quotes.filter(q => q.is_active !== false)
 
   return (
     <div className="space-y-6">
@@ -104,13 +133,13 @@ export default function Quotes() {
       )}
 
       {/* LIST */}
-      {loading ? (
+      {loading && quotes.length === 0 ? (
         <div className="py-10 text-center text-gray-500 font-medium">Loading quotes...</div>
       ) : error ? (
         <div className="py-10 text-center text-red-500">Error: {error}</div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {quotes.map((quote) => (
+          {activeQuotes.map((quote) => (
             <div
               key={quote.id}
               className="p-5 border border-gray-100 rounded-xl bg-gray-50 hover:bg-white hover:shadow-sm transition-all relative group flex flex-col justify-between"
@@ -120,17 +149,30 @@ export default function Quotes() {
                 <p className="text-xs sm:text-sm text-gray-400 font-bold">— {quote.author || 'Anonymous'}</p>
               </div>
 
-              <button className="absolute top-3 right-3 p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all md:opacity-0 md:group-hover:opacity-100 active:scale-90">
+              <button 
+                onClick={() => handleDeleteClick(quote.id)}
+                className="absolute top-3 right-3 p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all md:opacity-0 md:group-hover:opacity-100 active:scale-90"
+              >
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>
           ))}
 
-          {quotes.length === 0 && (
-            <p className="text-center text-gray-400 py-10 font-medium">No quotes found in backend.</p>
+          {activeQuotes.length === 0 && (
+            <p className="text-center text-gray-400 py-10 font-medium">No quotes found.</p>
           )}
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleConfirmDelete}
+        loading={actionLoading}
+        title="Delete Quote"
+        message="Are you sure you want to delete this quote? It will be removed from the public list."
+        confirmText="Delete"
+      />
     </div>
   )
 }
