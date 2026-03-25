@@ -20,6 +20,7 @@ export interface Profile {
   device_id?: string;
   challenge_category?: string; // Virtual field for UI
   is_admin: boolean;
+  is_active: boolean;
 }
 
 export interface ChallengeCategory {

@@ -14,7 +14,7 @@ export const backendService = {
     const { data, error } = await supabase
       .from('profiles')
       .select(`
-        id, name, email, avatar_url, updated_at, current_streak, is_admin, main_challenge_category_id, total_challenges_completed, personal_best_ttfw_seconds,
+        id, name, email, avatar_url, updated_at, current_streak, is_admin, main_challenge_category_id, total_challenges_completed, personal_best_ttfw_seconds, is_active,
         challenge_categories!main_challenge_category_id (
           name
         ),
@@ -27,6 +27,7 @@ export const backendService = {
           )
         )
       `)
+      .eq('is_active', true)
       .order('created_at', { ascending: false });
     
     if (error) throw error;
@@ -266,10 +267,15 @@ export const backendService = {
     if (!data || data.length === 0) throw new Error('Post not found or already removed.');
   },
 
-  async suspendUser(_id: string): Promise<void> {
-    // Note: 'is_active' column is missing from 'profiles' table. 
-    // Suspension functionality is currently disabled until the schema is updated.
-    throw new Error('Suspension functionality is currently unavailable (missing database column).');
+  async suspendUser(id: string): Promise<void> {
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({ is_active: false })
+      .eq('id', id)
+      .select();
+    
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error('User not found or already suspended.');
   },
 
   async archiveCategory(id: string): Promise<void> {
