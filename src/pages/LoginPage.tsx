@@ -40,24 +40,24 @@ export default function LoginPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-tr from-indigo-900/90 via-indigo-900/40 to-transparent" />
         
-        <div className="relative z-10 flex flex-col justify-between p-12 w-full h-full">
-            <div className="w-36 h-36 flex items-center justify-center overflow-hidden">
+        <div className="relative z-10 flex flex-col justify-center items-center p-12 w-full h-full text-center lg:text-left lg:items-start transition-all duration-700">
+            <div className="w-40 h-40 flex items-center justify-center overflow-hidden mb-12 animate-in zoom-in-50 duration-700">
               <img src="/logo.png" alt="Motive Logo" className="w-full h-full object-contain" />
             </div>
           
 
-          <div className="max-w-md mt-10">
-            <h2 className="text-5xl font-black text-white leading-tight mb-6">
-              Empowering <br />
-              <span className="text-indigo-400">Human Potential</span>
+          <div className="max-w-md">
+            <h2 className="text-5xl font-black text-white leading-tight mb-6 tracking-tight">
+              Progress Starts<br />
+              <span className="text-indigo-400">With Motive</span>
             </h2>
             <p className="text-xl text-indigo-100/80 font-medium leading-relaxed">
-              Manage your community's progress, track challenges, and inspire growth from one powerful dashboard.
+              Your personal command center to track growth, manage challenges, and reward every milestone in your community.
             </p>
           </div>
 
-          <div className="text-indigo-200/50 text-sm font-medium">
-            &copy; {new Date().getFullYear()} Motiv. Platform. All rights reserved.
+          <div className="absolute bottom-12 left-12 text-indigo-200/50 text-sm font-medium">
+            &copy; {new Date().getFullYear()} Motive. All rights reserved.
           </div>
         </div>
       </div>

@@ -216,19 +216,6 @@ export default function UsersPage() {
                                   </button>
                                 )}
                               </Menu.Item>
-                              <Menu.Item>
-                                {({ active }) => (
-                                  <button
-                                    onClick={() => handleActionClick(user.id, 'delete')}
-                                    className={`${
-                                      active ? 'bg-red-50 text-red-600' : 'text-gray-900'
-                                    } group flex w-full items-center rounded-md px-2 py-2 text-sm transition-colors`}
-                                  >
-                                    <Trash2 className="mr-2 h-4 w-4" />
-                                    Delete
-                                  </button>
-                                )}
-                              </Menu.Item>
                             </div>
                           </Menu.Items>
                         </Transition>
@@ -249,13 +236,13 @@ export default function UsersPage() {
       </div>
 
       <ConfirmModal
-        isOpen={showConfirmModal}
-        onClose={() => setShowConfirmModal(false)}
-        onConfirm={handleConfirmAction}
-        loading={actionLoading}
-        title={actionType === 'suspend' ? 'Suspend User' : 'Delete User'}
-        message={`Are you sure you want to ${actionType} this user? This will deactivate their account and prevent them from accessing the app.`}
-        confirmText={actionType === 'suspend' ? 'Suspend' : 'Delete'}
+      isOpen={showConfirmModal}
+      onClose={() => setShowConfirmModal(false)}
+      onConfirm={handleConfirmAction}
+      loading={actionLoading}
+      title="Suspend User"
+      message="Are you sure you want to suspend this user? This will deactivate their account and prevent them from accessing the app."
+      confirmText="Suspend"
       />
     </div>
   )

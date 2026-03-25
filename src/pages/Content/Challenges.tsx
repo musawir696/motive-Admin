@@ -10,9 +10,11 @@ export default function Challenges() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  // Add/Edit Form
-  const [showForm, setShowForm] = useState(false)
-  const [editingChallenge, setEditingChallenge] = useState<any>(null)
+  // Add Form
+  const [showAddForm, setShowAddForm] = useState(false)
+
+  // Inline Edit Form
+  const [editingChallengeId, setEditingChallengeId] = useState<string | null>(null)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [newIcon, setNewIcon] = useState('check_circle')
@@ -46,17 +48,16 @@ export default function Challenges() {
   }, [])
 
   const handleEditClick = (challenge: any) => {
-    setEditingChallenge(challenge)
+    setEditingChallengeId(challenge.id)
     setTitle(challenge.title)
     setDescription(challenge.description || '')
     setNewIcon(challenge.icon || 'check_circle')
     setCatId(challenge.category_id)
-    setShowForm(true)
   }
 
   const handleCancel = () => {
-    setShowForm(false)
-    setEditingChallenge(null)
+    setEditingChallengeId(null)
+    setShowAddForm(false)
     setTitle('')
     setDescription('')
     setNewIcon('check_circle')
@@ -73,10 +74,7 @@ export default function Challenges() {
     setActionLoading(true)
     try {
       await backendService.archiveChallenge(deletingId)
-      
-      // Update local state immediately 
       setChallenges(prev => prev.filter(c => c.id !== deletingId))
-      
       setShowDeleteModal(false)
       setDeletingId(null)
     } catch (err: any) {
@@ -100,8 +98,8 @@ export default function Challenges() {
         is_active: true
       }
 
-      if (editingChallenge) {
-        await backendService.updateChallenge(editingChallenge.id, challengeData)
+      if (editingChallengeId) {
+        await backendService.updateChallenge(editingChallengeId, challengeData)
       } else {
         await backendService.createChallenge(challengeData)
       }
@@ -115,7 +113,7 @@ export default function Challenges() {
     }
   }
 
-  // Filter out inactive challenges for management view
+  // Filter active challenges
   const activeChallenges = challenges.filter(c => c.is_active !== false)
 
   return (
@@ -128,11 +126,11 @@ export default function Challenges() {
         </div>
         <div className="flex gap-2 w-full sm:w-auto h-fit">
           <button
-            onClick={() => showForm ? handleCancel() : setShowForm(true)}
+            onClick={() => showAddForm ? handleCancel() : setShowAddForm(true)}
             className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-all border border-blue-600 shadow-sm"
           >
-            {!showForm && <Plus className="w-4 h-4" />} 
-            {showForm ? 'Cancel' : 'Add Challenge'}
+            {!showAddForm && <Plus className="w-4 h-4" />} 
+            {showAddForm ? 'Cancel' : 'Add Challenge'}
           </button>
         </div>
       </div>
@@ -145,7 +143,7 @@ export default function Challenges() {
       )}
 
       {/* ADD FORM */}
-      {showForm && (
+      {showAddForm && (
         <div className="bg-gray-50 border border-gray-100 p-6 rounded-xl space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1.5 md:col-span-1">
@@ -199,13 +197,13 @@ export default function Challenges() {
               disabled={loading || !title.trim()}
               className="bg-blue-600 text-white px-8 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 disabled:bg-blue-300 shadow-lg shadow-blue-100 transition-all active:scale-95"
             >
-              {loading ? 'Saving...' : (editingChallenge ? 'Update Challenge' : 'Create Challenge')}
+              {loading ? 'Saving...' : 'Create Challenge'}
             </button>
           </div>
         </div>
       )}
 
-      {/* LIST */}
+      {/* CHALLENGE LIST */}
       <div className="space-y-4">
         {loading && challenges.length === 0 ? (
           <div className="py-20 text-center">
@@ -215,43 +213,99 @@ export default function Challenges() {
         ) : (
           activeChallenges.map((challenge) => {
             const cat = categories.find(c => c.id === challenge.category_id)
-            return (
-               <div
-                key={challenge.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between p-4 sm:p-5 border border-gray-100 rounded-xl hover:bg-gray-50/50 hover:shadow-sm transition-all group relative bg-white gap-4"
-              >
-                <div className="flex items-start gap-1 flex-1">
-                  <div className="min-w-0 pr-4 w-full">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="font-bold text-gray-900 truncate">{challenge.title}</h4>
-                      <span 
-                        className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider border"
-                        style={{ color: cat?.color, borderColor: `${cat?.color}30`, backgroundColor: `${cat?.color}05` }}
-                      >
-                        {cat?.name || 'Unknown'}
-                      </span>
-                    </div>
-                    {/* DESCRIPTION */}
-                    {challenge.description && (
-                      <p className="text-sm text-gray-500 mt-1 line-clamp-2 pr-2">{challenge.description}</p>
-                    )}
-                  </div>
-                </div>
+            const isEditing = editingChallengeId === challenge.id
 
-                <div className="flex items-center justify-end gap-2 shrink-0 border-t sm:border-0 pt-3 sm:pt-0 border-gray-50">
-                  <button 
-                    onClick={() => handleDeleteClick(challenge.id)}
-                    className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all md:opacity-0 md:group-hover:opacity-100 active:scale-90 shadow-none border-none bg-transparent"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                  <button 
-                    onClick={() => handleEditClick(challenge)}
-                    className="text-xs font-bold text-blue-600 bg-blue-50/50 sm:bg-transparent hover:bg-blue-50 px-4 py-2 sm:px-3 sm:py-1.5 rounded-lg transition-colors active:scale-95 border border-blue-100 sm:border-transparent sm:hover:border-blue-100 shadow-none"
-                  >
-                    Edit
-                  </button>
-                </div>
+            return (
+              <div key={challenge.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 sm:p-5 border border-gray-100 rounded-xl hover:bg-gray-50/50 hover:shadow-sm transition-all group relative bg-white gap-4">
+
+                {/* Display Challenge */}
+                {!isEditing && (
+                  <div className="flex items-start gap-1 flex-1">
+                    <div className="min-w-0 pr-4 w-full">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h4 className="font-bold text-gray-900 truncate">{challenge.title}</h4>
+                        <span 
+                          className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider border"
+                          style={{ color: cat?.color, borderColor: `${cat?.color}30`, backgroundColor: `${cat?.color}05` }}
+                        >
+                          {cat?.name || 'Unknown'}
+                        </span>
+                      </div>
+                      {challenge.description && (
+                        <p className="text-sm text-gray-500 mt-1 line-clamp-2 pr-2">{challenge.description}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Inline Edit Form */}
+                {isEditing && (
+                  <div className="w-full bg-blue-50 p-5 rounded-xl border border-blue-100 space-y-3 shadow-sm transition-all animate-in fade-in slide-in-from-top-2 duration-200">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      <input
+                        type="text"
+                        value={title}
+                        onChange={e => setTitle(e.target.value)}
+                        placeholder="Challenge Title"
+                        className="w-full border border-blue-200 px-3 py-2 rounded-lg focus:ring-1 focus:ring-blue-400 outline-none font-medium text-gray-800"
+                      />
+                      <select
+                        value={catId}
+                        onChange={e => setCatId(e.target.value)}
+                        className="w-full border border-blue-200 px-3 py-2 rounded-lg focus:ring-1 focus:ring-blue-400 outline-none bg-white cursor-pointer text-gray-800"
+                      >
+                        {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                      </select>
+                      <input
+                        type="text"
+                        value={newIcon}
+                        onChange={e => setNewIcon(e.target.value)}
+                        placeholder="Icon"
+                        className="w-full border border-blue-200 px-3 py-2 rounded-lg focus:ring-1 focus:ring-blue-400 outline-none text-gray-800"
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      value={description}
+                      onChange={e => setDescription(e.target.value)}
+                      placeholder="Description"
+                      className="w-full border border-blue-200 px-3 py-2 rounded-lg focus:ring-1 focus:ring-blue-400 outline-none text-gray-700 font-medium"
+                    />
+                    <div className="flex justify-end gap-3 pt-1">
+                      <button
+                        onClick={handleCancel}
+                        className="px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition-all"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={handleSave}
+                        className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all shadow-sm active:scale-95"
+                      >
+                        Update
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Actions */}
+                {!isEditing && (
+                  <div className="flex items-center justify-end gap-2 shrink-0 border-t sm:border-0 pt-3 sm:pt-0 border-gray-50">
+                    <button 
+                      onClick={() => handleDeleteClick(challenge.id)}
+                      className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all md:opacity-0 md:group-hover:opacity-100 active:scale-90 shadow-none border-none bg-transparent"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                    <button 
+                      onClick={() => handleEditClick(challenge)}
+                      className="text-xs font-bold text-blue-600 bg-blue-50/50 sm:bg-transparent hover:bg-blue-50 px-4 py-2 sm:px-3 sm:py-1.5 rounded-lg transition-colors active:scale-95 border border-blue-100 sm:border-transparent sm:hover:border-blue-100 shadow-none"
+                    >
+                      Edit
+                    </button>
+                  </div>
+                )}
+
               </div>
             )
           })
@@ -260,7 +314,7 @@ export default function Challenges() {
         {activeChallenges.length === 0 && !loading && (
           <div className="text-center py-20 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
             <p className="text-gray-400 font-medium">No challenges found</p>
-            <button onClick={() => setShowForm(true)} className="mt-2 text-blue-600 font-semibold text-sm hover:underline">
+            <button onClick={() => setShowAddForm(true)} className="mt-2 text-blue-600 font-semibold text-sm hover:underline">
               Create your first challenge
             </button>
           </div>
