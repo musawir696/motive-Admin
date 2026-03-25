@@ -211,10 +211,23 @@ export const backendService = {
     const { data, error } = await supabase
       .from('challenges')
       .insert([challenge])
-      .select()
-      .single();
+      .select();
+    
     if (error) throw error;
-    return data;
+    if (!data || data.length === 0) throw new Error('Failed to create challenge: No data returned. Please check RLS policies.');
+    return data[0];
+  },
+
+  async updateChallenge(id: string, updates: Partial<Challenge>): Promise<Challenge> {
+    const { data, error } = await supabase
+      .from('challenges')
+      .update(updates)
+      .eq('id', id)
+      .select();
+    
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error('Failed to update challenge: Challenge not found or policy restriction.');
+    return data[0];
   },
 
   async createQuote(quote: any): Promise<any> {

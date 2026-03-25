@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Plus, Trash2, RefreshCw } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { backendService } from '../../services/backendService'
 import { ChallengeCategory } from '../../types/database'
 
@@ -9,8 +9,9 @@ export default function Challenges() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  // Add Form
+  // Add/Edit Form
   const [showForm, setShowForm] = useState(false)
+  const [editingChallenge, setEditingChallenge] = useState<any>(null)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [newIcon, setNewIcon] = useState('check_circle')
@@ -26,7 +27,7 @@ export default function Challenges() {
       ])
       setChallenges(challengesData)
       setCategories(categoriesData)
-      if (categoriesData.length > 0) setCatId(categoriesData[0].id)
+      if (categoriesData.length > 0 && !catId) setCatId(categoriesData[0].id)
     } catch (err: any) {
       setError(err.message)
     } finally {
@@ -38,11 +39,28 @@ export default function Challenges() {
     fetchData()
   }, [])
 
-  const handleAdd = async () => {
+  const handleEditClick = (challenge: any) => {
+    setEditingChallenge(challenge)
+    setTitle(challenge.title)
+    setDescription(challenge.description || '')
+    setNewIcon(challenge.icon || 'check_circle')
+    setCatId(challenge.category_id)
+    setShowForm(true)
+  }
+
+  const handleCancel = () => {
+    setShowForm(false)
+    setEditingChallenge(null)
+    setTitle('')
+    setDescription('')
+    setNewIcon('check_circle')
+  }
+
+  const handleSave = async () => {
     if (!title.trim() || !catId) return
     setLoading(true)
     try {
-      await backendService.createChallenge({
+      const challengeData = {
         category_id: catId,
         title,
         description,
@@ -50,16 +68,18 @@ export default function Challenges() {
         created_by_admin: true,
         is_global: true,
         is_active: true
-      })
+      }
+
+      if (editingChallenge) {
+        await backendService.updateChallenge(editingChallenge.id, challengeData)
+      } else {
+        await backendService.createChallenge(challengeData)
+      }
 
       await fetchData()
-
-      setTitle('')
-      setDescription('')
-      setNewIcon('check_circle')
-      setShowForm(false)
+      handleCancel()
     } catch (err: any) {
-      alert('Failed to add challenge: ' + err.message)
+      alert('Failed to save challenge: ' + err.message)
     } finally {
       setLoading(false)
     }
@@ -75,7 +95,7 @@ export default function Challenges() {
         </div>
         <div className="flex gap-2 w-full sm:w-auto h-fit">
           <button
-            onClick={() => setShowForm(!showForm)}
+            onClick={() => showForm ? handleCancel() : setShowForm(true)}
             className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-all border border-blue-600 shadow-sm"
           >
             {!showForm && <Plus className="w-4 h-4" />} 
@@ -142,11 +162,11 @@ export default function Challenges() {
 
           <div className="flex justify-end pt-2">
             <button
-              onClick={handleAdd}
+              onClick={handleSave}
               disabled={loading || !title.trim()}
               className="bg-blue-600 text-white px-8 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 disabled:bg-blue-300 shadow-lg shadow-blue-100 transition-all active:scale-95"
             >
-              {loading ? 'Saving...' : 'Create Challenge'}
+              {loading ? 'Saving...' : (editingChallenge ? 'Update Challenge' : 'Create Challenge')}
             </button>
           </div>
         </div>
@@ -191,10 +211,13 @@ export default function Challenges() {
                 </div>
 
                 <div className="flex items-center justify-end gap-2 shrink-0 border-t sm:border-0 pt-3 sm:pt-0 border-gray-50">
-                  <button className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all md:opacity-0 md:group-hover:opacity-100 active:scale-90">
+                  <button className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all md:opacity-0 md:group-hover:opacity-100 active:scale-90 opacity-0 pointer-events-none">
                     <Trash2 className="w-4 h-4" />
                   </button>
-                  <button className="text-xs font-bold text-blue-600 bg-blue-50/50 sm:bg-transparent hover:bg-blue-50 px-4 py-2 sm:px-3 sm:py-1.5 rounded-lg transition-colors active:scale-95 border border-blue-100 sm:border-transparent sm:hover:border-blue-100">
+                  <button 
+                    onClick={() => handleEditClick(challenge)}
+                    className="text-xs font-bold text-blue-600 bg-blue-50/50 sm:bg-transparent hover:bg-blue-50 px-4 py-2 sm:px-3 sm:py-1.5 rounded-lg transition-colors active:scale-95 border border-blue-100 sm:border-transparent sm:hover:border-blue-100"
+                  >
                     Edit
                   </button>
                 </div>
