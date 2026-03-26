@@ -12,7 +12,9 @@ export default function AddBadgeForm({ categories, onSuccess, onCancel }: AddBad
   const [newBadgeName, setNewBadgeName] = useState('')
   const [newBadgeImage, setNewBadgeImage] = useState('')
   const [newBadgeDescription, setNewBadgeDescription] = useState('')
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null)
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
+    categories.length > 0 ? categories[0].id : null
+  )
 
   const [conditionType, setConditionType] = useState<'challenges_count' | 'time'>('challenges_count')
   const [challengesCount, setChallengesCount] = useState(1)
@@ -84,13 +86,12 @@ export default function AddBadgeForm({ categories, onSuccess, onCancel }: AddBad
           onChange={(e) => setSelectedCategoryId(e.target.value || null)}
           className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base bg-white"
         >
-          <option value="">All Categories (General)</option>
           {categories.map(cat => (
             <option key={cat.id} value={cat.id}>{cat.name}</option>
           ))}
         </select>
         <p className="text-[10px] text-gray-400 mt-1 italic">
-          Select "All Categories" if this badge is for general progress.
+          Select the category this badge belongs to.
         </p>
       </div>
 
