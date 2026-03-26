@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2, ChevronLeft, ChevronRight } from 'lucide-react'
 import { backendService } from '../../services/backendService'
 import { ChallengeCategory } from '../../types/database'
 import ConfirmModal from '../../components/ConfirmModal'
@@ -24,6 +24,10 @@ export default function Challenges() {
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [actionLoading, setActionLoading] = useState(false)
+
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1)
+  const itemsPerPage = 5
 
   const fetchData = async () => {
     setLoading(true)
@@ -115,6 +119,13 @@ export default function Challenges() {
 
   // Filter active challenges
   const activeChallenges = challenges.filter(c => c.is_active !== false)
+
+  // Pagination 
+  const totalPages = Math.ceil(activeChallenges.length / itemsPerPage)
+  const paginatedChallenges = activeChallenges.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  )
 
   return (
     <div className="space-y-6">
@@ -211,13 +222,12 @@ export default function Challenges() {
             <p className="text-gray-500 font-medium">Loading challenges...</p>
           </div>
         ) : (
-          activeChallenges.map((challenge) => {
+          paginatedChallenges.map((challenge) => {
             const cat = categories.find(c => c.id === challenge.category_id)
             const isEditing = editingChallengeId === challenge.id
 
             return (
               <div key={challenge.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 sm:p-5 border border-gray-100 rounded-xl hover:bg-gray-50/50 hover:shadow-sm transition-all group relative bg-white gap-4">
-
                 {/* Display Challenge */}
                 {!isEditing && (
                   <div className="flex items-start gap-1 flex-1">
@@ -305,7 +315,6 @@ export default function Challenges() {
                     </button>
                   </div>
                 )}
-
               </div>
             )
           })
@@ -320,6 +329,31 @@ export default function Challenges() {
           </div>
         )}
       </div>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center mt-6 gap-4">
+          <button
+            onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+            disabled={currentPage === 1}
+            className="p-2 rounded-full border border-gray-300 hover:bg-gray-100 disabled:opacity-30 transition-all"
+          >
+            <ChevronLeft className="w-4 h-4 text-gray-600" />
+          </button>
+
+          <span className="text-sm text-gray-600 font-medium">
+            {currentPage} / {totalPages}
+          </span>
+
+          <button
+            onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+            disabled={currentPage === totalPages}
+            className="p-2 rounded-full border border-gray-300 hover:bg-gray-100 disabled:opacity-30 transition-all"
+          >
+            <ChevronRight className="w-4 h-4 text-gray-600" />
+          </button>
+        </div>
+      )}
 
       <ConfirmModal
         isOpen={showDeleteModal}

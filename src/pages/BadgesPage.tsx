@@ -3,27 +3,23 @@ import { Plus, X, Trophy, Clock } from 'lucide-react'
 import { backendService } from '../services/backendService'
 import { Badge } from '../types/database'
 import ConfirmModal from '../components/ConfirmModal'
+import AddBadgeForm from '../components/Badges/AddBadgeForm'
 
 export default function BadgesPage() {
   const [badges, setBadges] = useState<Badge[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [newBadgeName, setNewBadgeName] = useState('')
-  const [newBadgeImage, setNewBadgeImage] = useState('')
-  const [newBadgeDescription, setNewBadgeDescription] = useState('')
+  
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1)
+  const pageSize = 12
   const [categories, setCategories] = useState<{id: string, name: string}[]>([])
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null)
 
   // Delete Confirmation
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [actionLoading, setActionLoading] = useState(false)
-
-  const [conditionType, setConditionType] = useState<'challenges_count' | 'time'>('challenges_count')
-  const [challengesCount, setChallengesCount] = useState(1)
-  const [minTime, setMinTime] = useState(1)
-  const [maxTime, setMaxTime] = useState(30)
 
   const fetchData = async () => {
     setLoading(true)
@@ -69,43 +65,16 @@ export default function BadgesPage() {
     }
   }
 
-  const handleAddBadge = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!newBadgeName) return
-    
-    setLoading(true)
-    try {
-      const criteria_type = conditionType === 'challenges_count' ? 'total_challenges' : 'personal_best';
-      
-      await backendService.createBadge({
-        name: newBadgeName,
-        slug: newBadgeName.toLowerCase().replace(/\s+/g, '-'),
-        description: newBadgeDescription,
-        icon: 'award',
-        image_url: newBadgeImage || undefined,
-        criteria_type: criteria_type as any,
-        criteria_value: conditionType === 'challenges_count' ? challengesCount : minTime,
-        min_time: conditionType === 'time' ? minTime : null,
-        max_time: conditionType === 'time' ? maxTime : null,
-        is_active: true,
-        category_id: selectedCategoryId
-      })
-      
-      await fetchData()
-      setNewBadgeName('')
-      setNewBadgeImage('')
-      setNewBadgeDescription('')
-      setSelectedCategoryId(null)
-      setIsModalOpen(false)
-    } catch (err: any) {
-      alert('Failed to create badge: ' + err.message)
-    } finally {
-      setLoading(false)
-    }
-  }
 
   // Filter out inactive badges
   const activeBadges = badges.filter(b => b.is_active !== false)
+
+  
+  const totalPages = Math.ceil(activeBadges.length / pageSize)
+  const paginatedBadges = activeBadges.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  )
 
   return (
     <div className="space-y-6 px-4 sm:px-6 md:px-8 lg:px-10">
@@ -128,7 +97,7 @@ export default function BadgesPage() {
         <div className="py-20 text-center text-red-500">Error: {error}</div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6">
-          {activeBadges.map((badge) => (
+          {paginatedBadges.map((badge) => (
             <div
               key={badge.id}
               className="group relative bg-white border border-gray-100 rounded-xl p-4 flex flex-col items-center gap-3 hover:shadow-md transition-shadow w-full"
@@ -189,6 +158,38 @@ export default function BadgesPage() {
         </div>
       )}
 
+      {/* Pagination */}
+      {!loading && !error && totalPages > 1 && (
+        <div className="flex items-center justify-center mt-3 mb-7 gap-6">
+          {/* Prev Arrow */}
+          <button
+            onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+            disabled={currentPage === 1}
+            className="text-gray-500 hover:text-gray-900 transition disabled:opacity-30 disabled:hover:text-gray-500 border-none bg-transparent shadow-none"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          {/* Page Info */}
+          <span className="text-sm text-gray-600 font-medium">
+            Page {currentPage} of {totalPages}
+          </span>
+
+          {/* Next Arrow */}
+          <button
+            onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+            disabled={currentPage === totalPages}
+            className="text-gray-500 hover:text-gray-900 transition disabled:opacity-30 disabled:hover:text-gray-500 border-none bg-transparent shadow-none"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      )}
+
       {/* Add Badge Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
@@ -203,124 +204,14 @@ export default function BadgesPage() {
               </button>
             </div>
 
-            <form onSubmit={handleAddBadge} className="p-6 space-y-4">
-              {/* Badge Name */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Badge Name</label>
-                <input
-                  type="text"
-                  value={newBadgeName}
-                  onChange={(e) => setNewBadgeName(e.target.value)}
-                  placeholder="e.g. 7 Day Streak"
-                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-                />
-              </div>
-
-              {/* Condition Type */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Condition Type</label>
-                <select
-                  value={conditionType}
-                  onChange={(e) => setConditionType(e.target.value as any)}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base bg-white"
-                >
-                  <option value="challenges_count">Challenges Count</option>
-                  <option value="time">Time Based</option>
-                </select>
-              </div>
-
-              {/* Category Selection */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Apply Badge To:</label>
-                <select
-                  value={selectedCategoryId || ''}
-                  onChange={(e) => setSelectedCategoryId(e.target.value || null)}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base bg-white"
-                >
-                  <option value="">All Categories (General)</option>
-                  {categories.map(cat => (
-                    <option key={cat.id} value={cat.id}>{cat.name}</option>
-                  ))}
-                </select>
-                <p className="text-[10px] text-gray-400 mt-1 italic">
-                  Select "All Categories" if this badge is for general progress.
-                </p>
-              </div>
-
-              {/* Conditional Inputs */}
-              {conditionType === 'challenges_count' ? (
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Number of Challenges</label>
-                  <input
-                    type="number"
-                    value={challengesCount}
-                    onChange={(e) => setChallengesCount(parseInt(e.target.value))}
-                    className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-                  />
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Minimum Time (Min)</label>
-                    <input
-                      type="number"
-                      value={minTime}
-                      onChange={(e) => setMinTime(parseInt(e.target.value))}
-                      className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Maximum Time (Min)</label>
-                    <input
-                      type="number"
-                      value={maxTime}
-                      onChange={(e) => setMaxTime(parseInt(e.target.value))}
-                      className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Description */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                <textarea
-                  value={newBadgeDescription}
-                  onChange={(e) => setNewBadgeDescription(e.target.value)}
-                  placeholder="e.g. Earned after completes 7 days streak"
-                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base h-20 resize-none"
-                />
-              </div>
-
-              {/* Image URL */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
-                <input
-                  type="text"
-                  value={newBadgeImage}
-                  onChange={(e) => setNewBadgeImage(e.target.value)}
-                  placeholder="https://..."
-                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-                />
-              </div>
-
-              <div className="pt-2 flex flex-col sm:flex-row gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm sm:text-base font-medium text-gray-700 hover:bg-gray-50 transition-colors bg-transparent shadow-none"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm sm:text-base font-medium hover:bg-blue-700 transition-colors shadow-sm disabled:bg-blue-300 border-none"
-                >
-                  {loading ? 'Creating...' : 'Create Badge'}
-                </button>
-              </div>
-            </form>
+            <AddBadgeForm 
+              categories={categories}
+              onSuccess={() => {
+                fetchData()
+                setIsModalOpen(false)
+              }}
+              onCancel={() => setIsModalOpen(false)}
+            />
           </div>
         </div>
       )}
