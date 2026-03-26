@@ -11,7 +11,6 @@ export default function UsersPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
-  const [categoryFilter, setCategoryFilter] = useState('All')
   const navigate = useNavigate()
 
   // Delete/Suspend Confirmation
@@ -59,15 +58,13 @@ export default function UsersPage() {
     }
   }
 
-  const filteredUsers = users.filter(user => {
-    if (user.is_admin) return false
-    const matchesSearch =
+  const filteredUsers = users.filter((user) => {
+    if (user.is_admin) return false;
+    return (
       user.name.toLowerCase().includes(search.toLowerCase()) ||
       user.email.toLowerCase().includes(search.toLowerCase())
-    const matchesCategory =
-      categoryFilter === 'All' || user.challenge_category === categoryFilter
-    return matchesSearch && matchesCategory
-  })
+    );
+  });
 
   return (
     <div className="space-y-6 px-4 sm:px-6 md:px-8 lg:px-12">
@@ -84,21 +81,6 @@ export default function UsersPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
-          </div>
-          {/* Category Filter */}
-          <div className="relative flex-1 sm:flex-none">
-            <select
-              className="pl-4 pr-10 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm appearance-none bg-white cursor-pointer w-full sm:w-56"
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-            >
-              <option value="All">All Categories</option>
-              <option value="Procrastination">Procrastination</option>
-              <option value="Laziness">Laziness</option>
-              <option value="Eating Habits">Eating Habits</option>
-              <option value="Introversion">Introversion</option>
-            </select>
-            <Filter className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
           </div>
         </div>
       </div>
