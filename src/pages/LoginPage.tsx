@@ -107,7 +107,7 @@ export default function LoginPage() {
               htmlFor="password"
               className="text-[10px] font-black text-gray-400 tracking-[0.2em] ml-1 block"
             >
-              PASSWORD
+              Password
             </label>
 
             <div className="relative group">
