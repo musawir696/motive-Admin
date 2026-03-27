@@ -11,7 +11,8 @@ import UserDetailPage from './pages/UserDetailPage'
 import { Navigate, Outlet } from 'react-router-dom'
 import { useStore } from './store/useStore'
 import LoginPage from './pages/LoginPage'
-import { backendService } from './services/backendService'
+import { authService } from './services/authService'
+import { categoriesService } from './services/categoriesService'
 import { Loader2 } from 'lucide-react'
 import { supabase } from './lib/supabaseClient'
 
@@ -61,17 +62,17 @@ function App() {
         
         if (session?.user) {
           // 2. Verify admin status
-          const isAdmin = await backendService.isAdmin()
+          const isAdmin = await authService.isAdmin()
           if (isAdmin) {
             setAdmin(session.user)
           } else {
-            await backendService.signOut()
+            await authService.signOut()
             setAdmin(null)
           }
         }
 
         // 3. Verify general connectivity
-        await backendService.getCategories()
+        await categoriesService.getCategories()
         console.log('Connected to Supabase successfully')
         setIsInitializing(false)
       } catch (err) {

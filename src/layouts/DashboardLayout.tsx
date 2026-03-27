@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import { LayoutDashboard, Users, MessageSquareQuote, Settings, Radio, Award, LogOut, Menu } from 'lucide-react'
 import { useStore } from '../store/useStore'
-import { backendService } from '../services/backendService'
+import { authService } from '../services/authService'
 
 export function DashboardLayout() {
   const location = useLocation()
@@ -12,7 +12,7 @@ export function DashboardLayout() {
 
   const handleLogout = async () => {
     try {
-      await backendService.signOut()
+      await authService.signOut()
       setAdmin(null)
       navigate('/login')
     } catch (err) {

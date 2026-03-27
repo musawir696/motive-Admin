@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Plus, Trash2, AlertCircle } from 'lucide-react'
-import { backendService } from '../../services/backendService'
+import { categoriesService } from '../../services/categoriesService'
 import { ChallengeCategory } from '../../types/database'
 import ConfirmModal from '../../components/ConfirmModal'
 
@@ -22,10 +22,11 @@ export default function Categories() {
     setLoading(true)
     setError(null)
     try {
-      const data = await backendService.getCategories()
+      const data = await categoriesService.getCategories()
       setCategories(data)
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
+      setError(message)
     } finally {
       setLoading(false)
     }
@@ -39,7 +40,7 @@ export default function Categories() {
     if (!newCat.trim()) return
     setLoading(true)
     try {
-      await backendService.createCategory({
+      await categoriesService.createCategory({
         name: newCat,
         slug: newCat.toLowerCase().replace(/\s+/g, '-'),
         color: '#3b82f6',
@@ -50,8 +51,9 @@ export default function Categories() {
       await fetchCategories()
       setNewCat('')
       setShowForm(false)
-    } catch (err: any) {
-      alert('Failed to add category: ' + err.message)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
+      alert('Failed to add category: ' + message)
     } finally {
       setLoading(false)
     }
@@ -66,12 +68,13 @@ export default function Categories() {
     if (!deletingId) return
     setActionLoading(true)
     try {
-      await backendService.archiveCategory(deletingId)
+      await categoriesService.archiveCategory(deletingId)
       setCategories(prev => prev.filter(c => c.id !== deletingId))
       setShowDeleteModal(false)
       setDeletingId(null)
-    } catch (err: any) {
-      alert('Failed to delete category: ' + err.message)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
+      alert('Failed to delete category: ' + message)
     } finally {
       setActionLoading(false)
     }

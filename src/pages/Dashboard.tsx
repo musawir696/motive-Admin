@@ -2,7 +2,11 @@ import { useState, useEffect } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts'
 import { Users, CheckCircle, TrendingUp, Clock } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import { backendService } from '../services/backendService'
+import type { ComponentType } from 'react'
+import { usersService } from '../services/usersService'
+import { categoriesService } from '../services/categoriesService'
+import { analyticsService } from '../services/analyticsService'
+import type { DashboardActivityPoint, DashboardCategoryPoint } from '../types/viewModels'
 
 export default function Dashboard() {
   const navigate = useNavigate()
@@ -12,7 +16,7 @@ export default function Dashboard() {
     name: string
     value: string
     change?: string
-    icon: any
+    icon: ComponentType<{ className?: string }>
     color: string
     bg: string
     link: string | null
@@ -23,18 +27,17 @@ export default function Dashboard() {
     { name: 'Avg. Time to Win', value: '0m', icon: Clock, color: 'text-orange-600', bg: 'bg-orange-100', link: null },
   ])
 
-  const [activityData, setActivityData] = useState<any[]>([])
-  const [categoryData, setCategoryData] = useState<any[]>([])
+  const [activityData, setActivityData] = useState<DashboardActivityPoint[]>([])
+  const [categoryData, setCategoryData] = useState<DashboardCategoryPoint[]>([])
   const [loading, setLoading] = useState(true)
 
   const fetchData = async () => {
     setLoading(true)
     try {
-      const [profiles, , activity, categories] = await Promise.all([
-        backendService.getProfiles(),
-        backendService.getChallenges(),
-        backendService.getDailyActivity(),
-        backendService.getCategories(),
+      const [profiles, activity, categories] = await Promise.all([
+        usersService.getProfiles(),
+        analyticsService.getDailyActivity(),
+        categoriesService.getCategories(),
       ])
 
       const totalChallenges = profiles.reduce((sum, p) => sum + (p.total_challenges_completed || 0), 0)
@@ -96,8 +99,9 @@ export default function Dashboard() {
         .filter(c => c.value > 0)
 
       setCategoryData(catCounts)
-    } catch (err) {
-      console.error('Error fetching dashboard data:', err)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
+      console.error('Error fetching dashboard data:', message)
     } finally {
       setLoading(false)
     }

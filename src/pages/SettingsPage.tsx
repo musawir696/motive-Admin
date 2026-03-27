@@ -3,7 +3,7 @@ import { Save } from 'lucide-react'
 import ReactQuill from 'react-quill'
 import 'react-quill/dist/quill.snow.css'
 import { toast } from 'react-toastify'
-import { backendService } from '../services/backendService'
+import { appSettingsService } from '../services/appSettingsService'
 
 export default function SettingsPage() {
   const [privacyPolicy, setPrivacyPolicy] = useState('')
@@ -14,7 +14,7 @@ export default function SettingsPage() {
   useEffect(() => {
     const fetchSettings = async () => {
       try {
-        const settings = await backendService.getAppSettings()
+        const settings = await appSettingsService.getAppSettings()
         if (settings.privacy_policy !== undefined) setPrivacyPolicy(settings.privacy_policy)
         if (settings.terms_conditions !== undefined) setTermsAndConditions(settings.terms_conditions)
         if (settings.help_support_text !== undefined) setHelpSupportText(settings.help_support_text)
@@ -29,14 +29,15 @@ export default function SettingsPage() {
     setLoading(true)
     try {
       await Promise.all([
-        backendService.updateAppSetting('privacy_policy', privacyPolicy),
-        backendService.updateAppSetting('terms_conditions', termsAndConditions),
-        backendService.updateAppSetting('help_support_text', helpSupportText)
+        appSettingsService.updateAppSetting('privacy_policy', privacyPolicy),
+        appSettingsService.updateAppSetting('terms_conditions', termsAndConditions),
+        appSettingsService.updateAppSetting('help_support_text', helpSupportText),
       ])
       toast.success('Settings saved successfully!')
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
       console.error('Failed to save settings:', err)
-      toast.error(err.message || 'Failed to save settings')
+      toast.error(message || 'Failed to save settings')
     } finally {
       setLoading(false)
     }

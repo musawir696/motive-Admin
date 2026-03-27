@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Lock, Mail, Loader2, AlertCircle } from 'lucide-react'
-import { backendService } from '../services/backendService'
+import { authService } from '../services/authService'
 import { useStore } from '../store/useStore'
 
 export default function LoginPage() {
@@ -19,11 +19,12 @@ export default function LoginPage() {
     setLoading(true)
 
     try {
-      const { user } = await backendService.signIn(email, password)
+      const { user } = await authService.signIn(email, password)
       setAdmin(user)
       navigate('/')
-    } catch (err: any) {
-      setError(err.message || 'Failed to sign in. Please check your credentials.')
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
+      setError(message || 'Failed to sign in. Please check your credentials.')
     } finally {
       setLoading(false)
     }

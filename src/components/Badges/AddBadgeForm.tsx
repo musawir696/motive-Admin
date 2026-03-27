@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { backendService } from '../../services/backendService'
+import { badgesService } from '../../services/badgesService'
+import { Badge } from '../../types/database'
 
 interface AddBadgeFormProps {
   categories: { id: string, name: string }[]
@@ -27,15 +28,16 @@ export default function AddBadgeForm({ categories, onSuccess, onCancel }: AddBad
     
     setLoading(true)
     try {
-      const criteria_type = conditionType === 'challenges_count' ? 'total_challenges' : 'personal_best';
+      const criteria_type: Badge['criteria_type'] =
+        conditionType === 'challenges_count' ? 'total_challenges' : 'personal_best'
       
-      await backendService.createBadge({
+      await badgesService.createBadge({
         name: newBadgeName,
         slug: newBadgeName.toLowerCase().replace(/\s+/g, '-'),
         description: newBadgeDescription,
         icon: 'award',
         image_url: newBadgeImage || undefined,
-        criteria_type: criteria_type as any,
+        criteria_type,
         criteria_value: conditionType === 'challenges_count' ? challengesCount : minTime,
         min_time: conditionType === 'time' ? minTime : null,
         max_time: conditionType === 'time' ? maxTime : null,
@@ -44,8 +46,9 @@ export default function AddBadgeForm({ categories, onSuccess, onCancel }: AddBad
       })
       
       onSuccess()
-    } catch (err: any) {
-      alert('Failed to create badge: ' + err.message)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
+      alert('Failed to create badge: ' + message)
     } finally {
       setLoading(false)
     }
@@ -70,7 +73,7 @@ export default function AddBadgeForm({ categories, onSuccess, onCancel }: AddBad
         <label className="block text-sm font-medium text-gray-700 mb-1">Condition Type</label>
         <select
           value={conditionType}
-          onChange={(e) => setConditionType(e.target.value as any)}
+          onChange={(e) => setConditionType(e.target.value as 'challenges_count' | 'time')}
           className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base bg-white"
         >
           <option value="challenges_count">Challenges Count</option>
