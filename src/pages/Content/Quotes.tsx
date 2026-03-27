@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2, ChevronLeft, ChevronRight } from 'lucide-react'
 import { backendService } from '../../services/backendService'
 import ConfirmModal from '../../components/ConfirmModal'
 
@@ -7,6 +7,10 @@ export default function Quotes() {
   const [quotes, setQuotes] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1)
+  const itemsPerPage = 6
 
   // Add Form
   const [showForm, setShowForm] = useState(false)
@@ -78,6 +82,13 @@ export default function Quotes() {
   // Filter out inactive quotes
   const activeQuotes = quotes.filter(q => q.is_active !== false)
 
+  // Pagination logic
+  const totalPages = Math.ceil(activeQuotes.length / itemsPerPage)
+  const paginatedQuotes = activeQuotes.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  )
+
   return (
     <div className="space-y-6">
       {/* HEADER */}
@@ -138,30 +149,59 @@ export default function Quotes() {
       ) : error ? (
         <div className="py-10 text-center text-red-500">Error: {error}</div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {activeQuotes.map((quote) => (
-            <div
-              key={quote.id}
-              className="p-5 border border-gray-100 rounded-xl bg-gray-50 hover:bg-white hover:shadow-sm transition-all relative group flex flex-col justify-between"
-            >
-              <div className="pr-6">
-                <p className="text-gray-900 font-medium italic mb-3 text-sm sm:text-base">"{quote.content}"</p>
-                <p className="text-xs sm:text-sm text-gray-400 font-bold">— {quote.author || 'Anonymous'}</p>
-              </div>
-
-              <button 
-                onClick={() => handleDeleteClick(quote.id)}
-                className="absolute top-3 right-3 p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all md:opacity-0 md:group-hover:opacity-100 active:scale-90"
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {paginatedQuotes.map((quote) => (
+              <div
+                key={quote.id}
+                className="p-5 border border-gray-100 rounded-xl bg-gray-50 hover:bg-white hover:shadow-sm transition-all relative group flex flex-col justify-between"
               >
-                <Trash2 className="w-4 h-4" />
+                <div className="pr-6">
+                  <p className="text-gray-900 font-medium italic mb-3 text-sm sm:text-base">"{quote.content}"</p>
+                  <p className="text-xs sm:text-sm text-gray-400 font-bold">— {quote.author || 'Anonymous'}</p>
+                </div>
+
+                <button 
+                  onClick={() => handleDeleteClick(quote.id)}
+                  className="absolute top-3 right-3 p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all md:opacity-0 md:group-hover:opacity-100 active:scale-90"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+
+            {activeQuotes.length === 0 && (
+              <p className="text-center text-gray-400 py-10 font-medium">No quotes found.</p>
+            )}
+          </div>
+
+          {/* PAGINATION */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-6 mt-6">
+              {/* Left Arrow */}
+              <button
+                onClick={() => setCurrentPage(p => Math.max(p - 1, 1))}
+                disabled={currentPage === 1}
+                className="p-2 rounded-full border border-gray-300 hover:bg-gray-100 disabled:opacity-30 transition-all"
+              >
+                <ChevronLeft className="w-5 h-5 text-gray-600" />
+              </button>
+
+              <span className="text-sm text-gray-600 font-medium">
+                {currentPage} / {totalPages}
+              </span>
+
+              {/* Right Arrow */}
+              <button
+                onClick={() => setCurrentPage(p => Math.min(p + 1, totalPages))}
+                disabled={currentPage === totalPages}
+                className="p-2 rounded-full border border-gray-300 hover:bg-gray-100 disabled:opacity-30 transition-all"
+              >
+                <ChevronRight className="w-5 h-5 text-gray-600" />
               </button>
             </div>
-          ))}
-
-          {activeQuotes.length === 0 && (
-            <p className="text-center text-gray-400 py-10 font-medium">No quotes found.</p>
           )}
-        </div>
+        </>
       )}
 
       <ConfirmModal
