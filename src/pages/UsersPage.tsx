@@ -1,5 +1,5 @@
 import { useState, Fragment, useEffect } from 'react'
-import { Search, Filter, MoreVertical, Eye, Trash2, Ban, AlertCircle } from 'lucide-react'
+import { Search, MoreVertical, Eye, Ban, AlertCircle } from 'lucide-react'
 import { Menu, Transition } from '@headlessui/react'
 import { useNavigate } from 'react-router-dom'
 import { backendService } from '../services/backendService'
