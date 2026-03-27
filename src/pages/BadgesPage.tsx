@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react'
 import { Plus, X, Trophy, Clock } from 'lucide-react'
-import { backendService } from '../services/backendService'
-import { Badge } from '../types/database'
+import { badgesService } from '../services/badgesService'
+import { categoriesService } from '../services/categoriesService'
+import { BadgeVM } from '../types/viewModels'
 import ConfirmModal from '../components/ConfirmModal'
 import AddBadgeForm from '../components/Badges/AddBadgeForm'
+import { toast } from 'react-toastify'
 
 export default function BadgesPage() {
-  const [badges, setBadges] = useState<Badge[]>([])
+  const [badges, setBadges] = useState<BadgeVM[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -26,13 +28,14 @@ export default function BadgesPage() {
     setError(null)
     try {
       const [badgesData, categoriesData] = await Promise.all([
-        backendService.getBadges(),
-        backendService.getCategories()
+        badgesService.getBadges(),
+        categoriesService.getCategories()
       ])
       setBadges(badgesData)
-      setCategories(categoriesData)
-    } catch (err: any) {
-      setError(err.message)
+      setCategories(categoriesData.map((c) => ({ id: c.id, name: c.name })))
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
+      setError(message)
     } finally {
       setLoading(false)
     }
@@ -51,15 +54,16 @@ export default function BadgesPage() {
     if (!deletingId) return
     setActionLoading(true)
     try {
-      await backendService.archiveBadge(deletingId)
+      await badgesService.archiveBadge(deletingId)
       
       // Update local state immediately
       setBadges(prev => prev.filter(b => b.id !== deletingId))
       
       setShowDeleteModal(false)
       setDeletingId(null)
-    } catch (err: any) {
-      alert('Failed to delete badge: ' + err.message)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
+      toast.error(`Failed to delete badge: ${message}`)
     } finally {
       setActionLoading(false)
     }
@@ -143,7 +147,7 @@ export default function BadgesPage() {
                   </div>
                   {/* Category Display */}
                   <span className="text-[9px] px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded-md font-medium max-w-full truncate">
-                    {(badge as any).challenge_categories?.name || 'All Categories'}
+                    {badge.challengeCategoryName || 'All Categories'}
                   </span>
                 </div>
               </div>

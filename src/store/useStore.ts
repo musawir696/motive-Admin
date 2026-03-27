@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { User as SupabaseUser } from '@supabase/supabase-js'
 
 export interface User {
   id: string
@@ -48,10 +49,10 @@ interface StoreState {
   challenges: Challenge[]
   quotes: Quote[]
   posts: Post[]
-  admin: any | null
+  admin: SupabaseUser | null
   
   setUsers: (users: User[]) => void
-  setAdmin: (admin: any | null) => void
+  setAdmin: (admin: SupabaseUser | null) => void
   addCategory: (category: Category) => void
   deleteCategory: (id: string) => void
   addChallenge: (challenge: Challenge) => void

@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { ThumbsUp, Medal, Clock, Trash2, ShieldAlert } from 'lucide-react'
-import { backendService } from '../services/backendService'
+import { feedService } from '../services/feedService'
 import { FeedPost } from '../types/database'
 import ConfirmModal from '../components/ConfirmModal'
+import { toast } from 'react-toastify'
 
 export default function FeedPage() {
   const [posts, setPosts] = useState<FeedPost[]>([])
@@ -22,10 +23,11 @@ export default function FeedPage() {
     setLoading(true)
     setError(null)
     try {
-      const data = await backendService.getFeedPosts()
+      const data = await feedService.getFeedPosts()
       setPosts(data)
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
+      setError(message)
     } finally {
       setLoading(false)
     }
@@ -44,12 +46,13 @@ export default function FeedPage() {
     if (!deletingId) return
     setActionLoading(true)
     try {
-      await backendService.removeFeedPost(deletingId)
+      await feedService.removeFeedPost(deletingId)
       await fetchPosts()
       setShowDeleteModal(false)
       setDeletingId(null)
-    } catch (err: any) {
-      alert('Failed to remove post: ' + err.message)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
+      toast.error(`Failed to remove post: ${message}`)
     } finally {
       setActionLoading(false)
     }

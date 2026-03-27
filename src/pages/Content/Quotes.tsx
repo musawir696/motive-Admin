@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
 import { Plus, Trash2, ChevronLeft, ChevronRight } from 'lucide-react'
-import { backendService } from '../../services/backendService'
+import { quotesService } from '../../services/quotesService'
 import ConfirmModal from '../../components/ConfirmModal'
+import { QuoteVM } from '../../types/viewModels'
+import { toast } from 'react-toastify'
 
 export default function Quotes() {
-  const [quotes, setQuotes] = useState<any[]>([])
+  const [quotes, setQuotes] = useState<QuoteVM[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -26,10 +28,11 @@ export default function Quotes() {
     setLoading(true)
     setError(null)
     try {
-      const data = await backendService.getQuotes()
+      const data = await quotesService.getQuotes()
       setQuotes(data)
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
+      setError(message)
     } finally {
       setLoading(false)
     }
@@ -43,7 +46,7 @@ export default function Quotes() {
     if (!text.trim()) return
     setLoading(true)
     try {
-      await backendService.createQuote({
+      await quotesService.createQuote({
         content: text,
         author: author || 'Anonymous',
         is_active: true
@@ -52,8 +55,9 @@ export default function Quotes() {
       setText('')
       setAuthor('')
       setShowForm(false)
-    } catch (err: any) {
-      alert('Failed to add quote: ' + err.message)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
+      toast.error(`Failed to add quote: ${message}`)
     } finally {
       setLoading(false)
     }
@@ -68,12 +72,13 @@ export default function Quotes() {
     if (!deletingId) return
     setActionLoading(true)
     try {
-      await backendService.archiveQuote(deletingId)
+      await quotesService.archiveQuote(deletingId)
       setQuotes(prev => prev.filter(q => q.id !== deletingId))
       setShowDeleteModal(false)
       setDeletingId(null)
-    } catch (err: any) {
-      alert('Failed to delete quote: ' + err.message)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
+      toast.error(`Failed to delete quote: ${message}`)
     } finally {
       setActionLoading(false)
     }

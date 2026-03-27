@@ -2,12 +2,13 @@ import { useState, Fragment, useEffect } from 'react'
 import { Search, MoreVertical, Eye, Ban, AlertCircle } from 'lucide-react'
 import { Menu, Transition } from '@headlessui/react'
 import { useNavigate } from 'react-router-dom'
-import { backendService } from '../services/backendService'
-import { Profile } from '../types/database'
+import { usersService } from '../services/usersService'
+import { UserListItem } from '../types/viewModels'
 import ConfirmModal from '../components/ConfirmModal'
+import { toast } from 'react-toastify'
 
 export default function UsersPage() {
-  const [users, setUsers] = useState<Profile[]>([])
+  const [users, setUsers] = useState<UserListItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
@@ -27,11 +28,12 @@ export default function UsersPage() {
     setLoading(true)
     setError(null)
     try {
-      const data = await backendService.getProfiles()
+      const data = await usersService.getProfiles()
       setUsers(data)
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err)
-      setError(err.message || 'Failed to fetch users')
+      const message = err instanceof Error ? err.message : String(err)
+      setError(message || 'Failed to fetch users')
     } finally {
       setLoading(false)
     }
@@ -51,12 +53,13 @@ export default function UsersPage() {
     if (!targetingId) return
     setActionLoading(true)
     try {
-      await backendService.suspendUser(targetingId)
+      await usersService.suspendUser(targetingId)
       await fetchUsers()
       setShowConfirmModal(false)
       setTargetingId(null)
-    } catch (err: any) {
-      alert(`Failed to ${actionType} user: ` + err.message)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
+      toast.error(`Failed to ${actionType} user: ${message}`)
     } finally {
       setActionLoading(false)
     }

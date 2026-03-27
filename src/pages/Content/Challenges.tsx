@@ -1,11 +1,14 @@
 import { useState, useEffect } from 'react'
 import { Plus, Trash2, ChevronLeft, ChevronRight } from 'lucide-react'
-import { backendService } from '../../services/backendService'
+import { challengesService } from '../../services/challengesService'
+import { categoriesService } from '../../services/categoriesService'
 import { ChallengeCategory } from '../../types/database'
 import ConfirmModal from '../../components/ConfirmModal'
+import { ChallengeVM } from '../../types/viewModels'
+import { toast } from 'react-toastify'
 
 export default function Challenges() {
-  const [challenges, setChallenges] = useState<any[]>([])
+  const [challenges, setChallenges] = useState<ChallengeVM[]>([])
   const [categories, setCategories] = useState<ChallengeCategory[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -34,14 +37,15 @@ export default function Challenges() {
     setError(null)
     try {
       const [challengesData, categoriesData] = await Promise.all([
-        backendService.getChallenges(),
-        backendService.getCategories()
+        challengesService.getChallenges(),
+        categoriesService.getCategories(),
       ])
       setChallenges(challengesData)
       setCategories(categoriesData)
       if (categoriesData.length > 0 && !catId) setCatId(categoriesData[0].id)
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
+      setError(message)
     } finally {
       setLoading(false)
     }
@@ -51,7 +55,7 @@ export default function Challenges() {
     fetchData()
   }, [])
 
-  const handleEditClick = (challenge: any) => {
+  const handleEditClick = (challenge: ChallengeVM) => {
     setEditingChallengeId(challenge.id)
     setTitle(challenge.title)
     setDescription(challenge.description || '')
@@ -77,12 +81,13 @@ export default function Challenges() {
     if (!deletingId) return
     setActionLoading(true)
     try {
-      await backendService.archiveChallenge(deletingId)
+      await challengesService.archiveChallenge(deletingId)
       setChallenges(prev => prev.filter(c => c.id !== deletingId))
       setShowDeleteModal(false)
       setDeletingId(null)
-    } catch (err: any) {
-      alert('Failed to delete challenge: ' + err.message)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
+      toast.error(`Failed to delete challenge: ${message}`)
     } finally {
       setActionLoading(false)
     }
@@ -103,15 +108,16 @@ export default function Challenges() {
       }
 
       if (editingChallengeId) {
-        await backendService.updateChallenge(editingChallengeId, challengeData)
+        await challengesService.updateChallenge(editingChallengeId, challengeData)
       } else {
-        await backendService.createChallenge(challengeData)
+        await challengesService.createChallenge(challengeData)
       }
 
       await fetchData()
       handleCancel()
-    } catch (err: any) {
-      alert('Failed to save challenge: ' + err.message)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
+      toast.error(`Failed to save challenge: ${message}`)
     } finally {
       setLoading(false)
     }

@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react'
+import type { ReactNode } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft, User, Mail, Calendar, Trophy, Activity, Clock, CheckCircle } from 'lucide-react'
-import { backendService } from '../services/backendService'
+import { ArrowLeft, Mail, Calendar, Trophy, Activity, Clock, CheckCircle } from 'lucide-react'
+import { usersService } from '../services/usersService'
+import { UserDetailView } from '../types/viewModels'
 
 export default function UserDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const [user, setUser] = useState<any>(null)
+  const [user, setUser] = useState<UserDetailView | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -15,10 +17,11 @@ export default function UserDetailPage() {
       if (!id) return
       try {
         setLoading(true)
-        const data = await backendService.getProfileById(id)
+        const data = await usersService.getProfileById(id)
         setUser(data)
-      } catch (err: any) {
-        setError(err.message)
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err)
+        setError(message)
       } finally {
         setLoading(false)
       }
@@ -124,7 +127,7 @@ export default function UserDetailPage() {
   )
 }
 
-function StatBox({ icon, label, value, color }: { icon: any; label: string; value: string; color: string }) {
+function StatBox({ icon, label, value, color }: { icon: ReactNode; label: string; value: string; color: string }) {
   const colorClasses: Record<string, string> = {
     amber: 'bg-amber-50 text-amber-600',
     indigo: 'bg-indigo-50 text-indigo-600',
