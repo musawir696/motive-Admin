@@ -5,6 +5,7 @@ import { categoriesService } from '../services/categoriesService'
 import { BadgeVM } from '../types/viewModels'
 import ConfirmModal from '../components/ConfirmModal'
 import AddBadgeForm from '../components/Badges/AddBadgeForm'
+import { toast } from 'react-toastify'
 
 export default function BadgesPage() {
   const [badges, setBadges] = useState<BadgeVM[]>([])
@@ -62,7 +63,7 @@ export default function BadgesPage() {
       setDeletingId(null)
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err)
-      alert('Failed to delete badge: ' + message)
+      toast.error(`Failed to delete badge: ${message}`)
     } finally {
       setActionLoading(false)
     }

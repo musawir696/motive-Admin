@@ -5,6 +5,7 @@ import { categoriesService } from '../../services/categoriesService'
 import { ChallengeCategory } from '../../types/database'
 import ConfirmModal from '../../components/ConfirmModal'
 import { ChallengeVM } from '../../types/viewModels'
+import { toast } from 'react-toastify'
 
 export default function Challenges() {
   const [challenges, setChallenges] = useState<ChallengeVM[]>([])
@@ -86,7 +87,7 @@ export default function Challenges() {
       setDeletingId(null)
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err)
-      alert('Failed to delete challenge: ' + message)
+      toast.error(`Failed to delete challenge: ${message}`)
     } finally {
       setActionLoading(false)
     }
@@ -116,7 +117,7 @@ export default function Challenges() {
       handleCancel()
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err)
-      alert('Failed to save challenge: ' + message)
+      toast.error(`Failed to save challenge: ${message}`)
     } finally {
       setLoading(false)
     }

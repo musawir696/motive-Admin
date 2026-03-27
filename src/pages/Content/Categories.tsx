@@ -3,6 +3,7 @@ import { Plus, Trash2, AlertCircle } from 'lucide-react'
 import { categoriesService } from '../../services/categoriesService'
 import { ChallengeCategory } from '../../types/database'
 import ConfirmModal from '../../components/ConfirmModal'
+import { toast } from 'react-toastify'
 
 export default function Categories() {
   const [categories, setCategories] = useState<ChallengeCategory[]>([])
@@ -53,7 +54,7 @@ export default function Categories() {
       setShowForm(false)
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err)
-      alert('Failed to add category: ' + message)
+      toast.error(`Failed to add category: ${message}`)
     } finally {
       setLoading(false)
     }
@@ -74,7 +75,7 @@ export default function Categories() {
       setDeletingId(null)
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err)
-      alert('Failed to delete category: ' + message)
+      toast.error(`Failed to delete category: ${message}`)
     } finally {
       setActionLoading(false)
     }

@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { usersService } from '../services/usersService'
 import { UserListItem } from '../types/viewModels'
 import ConfirmModal from '../components/ConfirmModal'
+import { toast } from 'react-toastify'
 
 export default function UsersPage() {
   const [users, setUsers] = useState<UserListItem[]>([])
@@ -58,7 +59,7 @@ export default function UsersPage() {
       setTargetingId(null)
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err)
-      alert(`Failed to ${actionType} user: ` + message)
+      toast.error(`Failed to ${actionType} user: ${message}`)
     } finally {
       setActionLoading(false)
     }

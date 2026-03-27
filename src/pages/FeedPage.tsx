@@ -3,6 +3,7 @@ import { ThumbsUp, Medal, Clock, Trash2, ShieldAlert } from 'lucide-react'
 import { feedService } from '../services/feedService'
 import { FeedPost } from '../types/database'
 import ConfirmModal from '../components/ConfirmModal'
+import { toast } from 'react-toastify'
 
 export default function FeedPage() {
   const [posts, setPosts] = useState<FeedPost[]>([])
@@ -51,7 +52,7 @@ export default function FeedPage() {
       setDeletingId(null)
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err)
-      alert('Failed to remove post: ' + message)
+      toast.error(`Failed to remove post: ${message}`)
     } finally {
       setActionLoading(false)
     }

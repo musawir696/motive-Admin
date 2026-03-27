@@ -15,6 +15,8 @@ import { authService } from './services/authService'
 import { categoriesService } from './services/categoriesService'
 import { Loader2 } from 'lucide-react'
 import { supabase } from './lib/supabaseClient'
+import { ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 
 const ProtectedRoute = () => {
   const admin = useStore((state) => state.admin)
@@ -126,7 +128,12 @@ function App() {
     )
   }
 
-  return <RouterProvider router={router} />
+  return (
+    <>
+      <RouterProvider router={router} />
+      <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} newestOnTop closeOnClick pauseOnFocusLoss draggable pauseOnHover />
+    </>
+  )
 }
 
 export default App

@@ -3,6 +3,7 @@ import { Plus, Trash2, ChevronLeft, ChevronRight } from 'lucide-react'
 import { quotesService } from '../../services/quotesService'
 import ConfirmModal from '../../components/ConfirmModal'
 import { QuoteVM } from '../../types/viewModels'
+import { toast } from 'react-toastify'
 
 export default function Quotes() {
   const [quotes, setQuotes] = useState<QuoteVM[]>([])
@@ -56,7 +57,7 @@ export default function Quotes() {
       setShowForm(false)
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err)
-      alert('Failed to add quote: ' + message)
+      toast.error(`Failed to add quote: ${message}`)
     } finally {
       setLoading(false)
     }
@@ -77,7 +78,7 @@ export default function Quotes() {
       setDeletingId(null)
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err)
-      alert('Failed to delete quote: ' + message)
+      toast.error(`Failed to delete quote: ${message}`)
     } finally {
       setActionLoading(false)
     }

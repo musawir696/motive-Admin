@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { badgesService } from '../../services/badgesService'
 import { Badge } from '../../types/database'
+import { toast } from 'react-toastify'
 
 interface AddBadgeFormProps {
   categories: { id: string, name: string }[]
@@ -48,7 +49,7 @@ export default function AddBadgeForm({ categories, onSuccess, onCancel }: AddBad
       onSuccess()
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err)
-      alert('Failed to create badge: ' + message)
+      toast.error(`Failed to create badge: ${message}`)
     } finally {
       setLoading(false)
     }

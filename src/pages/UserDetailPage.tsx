@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft, User, Mail, Calendar, Trophy, Activity, Clock, CheckCircle } from 'lucide-react'
+import { ArrowLeft, Mail, Calendar, Trophy, Activity, Clock, CheckCircle } from 'lucide-react'
 import { usersService } from '../services/usersService'
 import { UserDetailView } from '../types/viewModels'
 
